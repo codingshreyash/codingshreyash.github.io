@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:;" />
+<title>slope | Shreyash Ranjan</title>
+<meta name="description" content="Self-hosted personal finance dashboard for one user. Tracks net worth, portfolio TWR/XIRR, cash flow, and swipe triage in your own Postgres database." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://shreyashranjan.com/slope/" />
+<meta name="theme-color" content="#1a1a1d" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#f4f1ec" media="(prefers-color-scheme: light)" />
+
+<meta property="og:title" content="slope — Self-hosted personal finance dashboard" />
+<meta property="og:description" content="Self-hosted personal finance dashboard for one user." />
+<meta property="og:url" content="https://shreyashranjan.com/slope/" />
+<meta property="og:type" content="website" />
+
+<link rel="icon" type="image/svg+xml" href="../assets/images/terminal-favicon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --bg:#f4f1ec;
+    --bg-2:#eae5dc;
+    --bg-3:#e2ddd3;
+    --topbar-bg:rgba(244,241,236,0.88);
+    --ink:#111111;
+    --ink-2:#353532;
+    --muted:#5c5952;
+    --rule:#1a1a1a;
+    --hair:#cdc8bc;
+    --accent:#111111;
+    --accent-ink:#f4f1ec;
+    --pill-bg:rgba(17,17,17,0.07);
+    --pill-fg:#111111;
+    --pill-border:rgba(17,17,17,0.22);
+    --ok:#1f7a4d;
+    --shadow:0 10px 26px rgba(17,17,17,0.08);
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"]{
+    --bg:#1a1a1d;
+    --bg-2:#25252a;
+    --bg-3:#2f2f36;
+    --topbar-bg:rgba(26,26,29,0.86);
+    --ink:#ececef;
+    --ink-2:#b8b8c0;
+    --muted:#9898a2;
+    --rule:rgba(255,255,255,0.14);
+    --hair:rgba(255,255,255,0.09);
+    --accent:#4f8ef7;
+    --accent-ink:#0e1015;
+    --pill-bg:rgba(79,142,247,0.14);
+    --pill-fg:#86b5ff;
+    --pill-border:rgba(79,142,247,0.34);
+    --ok:#4ec38a;
+    --shadow:0 14px 32px rgba(0,0,0,0.36);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  html,body{
+    margin:0;padding:0;
+    background:var(--bg);color:var(--ink);
+    font-family:var(--mono);font-size:14px;line-height:1.55;
+  }
+  body{
+    min-width:0;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    background-image:linear-gradient(var(--hair) 1px, transparent 1px);
+    background-size:100% 28px;
+    background-position:0 -1px;
+    background-attachment:local;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  @media (max-width:640px){body{font-size:13px}}
+
+  .skip-link{
+    position:absolute;left:-9999px;top:12px;z-index:1000;
+    background:var(--accent);color:var(--bg);
+    padding:8px 14px;border-radius:4px;font-size:12px;font-weight:700;
+    text-decoration:none;
+  }
+  .skip-link:focus{left:12px}
+
+  a:focus-visible,button:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+    border-radius:3px;
+  }
+
+  .wrap{
+    max-width:900px;margin:0 auto;
+    padding:0 40px 88px;
+    background:var(--bg);
+  }
+  @media (max-width:640px){.wrap{padding:0 20px 72px}}
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:100;
+    margin:0 -40px;padding:14px 40px;
+    background:var(--topbar-bg);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--rule);
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    font-size:12px;letter-spacing:.02em;color:var(--ink-2);
+  }
+  .topbar .brand{
+    display:inline-flex;align-items:center;gap:8px;
+    font-weight:700;color:var(--ink);text-decoration:none;letter-spacing:-.01em;
+  }
+  .topbar .brand .dot{
+    display:inline-block;width:8px;height:8px;background:var(--accent);
+    border-radius:50%;flex-shrink:0;
+  }
+  .topbar nav{display:flex;gap:16px;align-items:center}
+  .topbar nav a{
+    color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent;
+    padding:4px 2px;transition:color .15s ease,border-color .15s ease;
+  }
+  .topbar nav a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+  .theme-toggle{
+    background:var(--bg-2);border:1px solid var(--rule);
+    width:34px;height:34px;padding:0;flex-shrink:0;
+    color:var(--ink);font-family:var(--mono);font-size:15px;line-height:1;
+    cursor:pointer;border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .theme-toggle:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  @media (max-width:640px){
+    .topbar{margin:0 -20px;padding:12px 20px;font-size:11.5px}
+    .topbar nav{gap:10px}
+    .theme-toggle{width:36px;height:36px}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:48px 0 40px;
+    border-bottom:1px solid var(--rule);
+  }
+  .hero-head{
+    display:flex;align-items:center;gap:18px;margin-bottom:16px;
+  }
+  .hero-mark{
+    width:56px;height:56px;flex-shrink:0;
+    border-radius:14px;
+    box-shadow:var(--shadow);
+  }
+  .hero h1{
+    font-size:clamp(30px,5.5vw,46px);font-weight:700;
+    letter-spacing:-.02em;margin:0;line-height:1.05;
+  }
+  .hero h1 .slash{color:var(--accent)}
+  .hero .lead{
+    margin:0;color:var(--ink-2);font-size:15px;max-width:58ch;line-height:1.65;
+  }
+  .hero-meta{
+    margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 20px;
+    font-size:12px;color:var(--muted);
+  }
+  .hero-meta span::before{content:"// ";color:var(--accent)}
+  .hero-actions{
+    margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  }
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:12.5px;font-weight:500;
+    padding:9px 15px;border-radius:5px;min-height:40px;
+    text-decoration:none;cursor:pointer;
+    border:1px solid var(--rule);background:var(--bg-2);color:var(--ink);
+    transition:background .15s ease,color .15s ease,border-color .15s ease,transform .15s ease;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+  .btn-primary{
+    background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;
+  }
+  .btn-primary:hover{
+    background:var(--ink);color:var(--bg);border-color:var(--ink);
+  }
+  [data-theme="dark"] .btn-primary:hover{
+    background:#73a7ff;border-color:#73a7ff;color:#0e1015;
+  }
+  .btn svg{width:15px;height:15px;flex-shrink:0}
+
+  /* ---------- sections ---------- */
+  section{padding:44px 0;border-bottom:1px dashed var(--hair)}
+  section:last-of-type{border-bottom:none}
+  .h2{
+    display:flex;align-items:baseline;gap:14px;
+    font-size:14px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink);margin:0 0 24px;font-weight:700;
+  }
+  .h2::before{content:"§";color:var(--accent);font-weight:700}
+  .h2 .num{color:var(--accent);font-weight:700}
+  .h2 .rule{flex:1;height:1px;background:var(--hair)}
+  :root:not([data-theme="dark"]) .h2 .rule{
+    height:8px;background:none;align-self:center;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M0,4 C75,1.5 150,6.5 225,4 C300,1.5 375,6.5 450,4 C525,1.5 565,5.5 600,4' stroke='%23c4bfb2' stroke-width='1.1' fill='none' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-size:100% 8px;
+  }
+
+  /* ---------- gallery tabs + showcase ---------- */
+  .tabs{
+    display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;
+  }
+  .tab-btn{
+    appearance:none;background:var(--bg-2);border:1px solid var(--hair);
+    color:var(--ink-2);font-family:var(--mono);font-size:12px;
+    padding:8px 13px;border-radius:5px;cursor:pointer;min-height:38px;
+    transition:background .12s ease,color .12s ease,border-color .12s ease;
+  }
+  .tab-btn:hover{border-color:var(--accent);color:var(--ink)}
+  .tab-btn[aria-selected="true"]{
+    background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;
+  }
+
+  .showcase-frame{
+    border:1px solid var(--rule);border-radius:6px;background:var(--bg-2);
+    overflow:hidden;box-shadow:var(--shadow);
+  }
+  .showcase-bar{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:10px 14px;border-bottom:1px solid var(--hair);
+    font-size:11.5px;color:var(--muted);
+  }
+  .showcase-bar .dots{display:inline-flex;gap:6px;align-items:center}
+  .showcase-bar .dots i{display:block;width:8px;height:8px;border-radius:50%;background:var(--hair)}
+  .showcase-img-wrap{
+    position:relative;background:#111114;cursor:zoom-in;
+    aspect-ratio:16 / 10;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .showcase-img-wrap img{
+    width:100%;height:100%;object-fit:contain;display:block;
+  }
+  .showcase-caption{
+    padding:16px 18px;border-top:1px solid var(--hair);
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;
+  }
+  .showcase-caption h3{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)}
+  .showcase-caption p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.55;max-width:62ch}
+
+  /* ---------- feature grid ---------- */
+  .feat-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px;
+  }
+  @media (max-width:640px){.feat-grid{grid-template-columns:1fr}}
+  .feat-card{
+    border:1px solid var(--hair);border-radius:6px;background:var(--bg);
+    padding:16px 18px;display:flex;flex-direction:column;gap:6px;
+    cursor:pointer;text-align:left;font-family:var(--mono);color:inherit;
+    transition:background .15s ease,border-color .15s ease,transform .15s ease;
+  }
+  .feat-card:hover,.feat-card.active{
+    background:var(--bg-2);border-color:var(--accent);transform:translateY(-1px);
+  }
+  .feat-card .ftitle{font-size:13.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .feat-card .ftitle::before{content:"▸";color:var(--accent)}
+  .feat-card .fdesc{font-size:12.5px;color:var(--ink-2);line-height:1.55;margin:0}
+
+  /* ---------- quick start ---------- */
+  .prereqs{
+    display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;
+  }
+  .prereq{
+    font-size:12px;color:var(--ink);background:var(--bg-2);
+    border:1px solid var(--hair);border-radius:4px;padding:5px 10px;
+  }
+  .steps{
+    display:flex;flex-direction:column;gap:14px;
+    counter-reset:step;
+  }
+  .step{
+    border:1px solid var(--hair);border-radius:6px;background:var(--bg-2);
+    padding:16px 18px;counter-increment:step;
+  }
+  .step-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;
+  }
+  .step-title{
+    font-size:13.5px;font-weight:700;color:var(--ink);margin:0;
+  }
+  .step-title::before{
+    content:"0" counter(step) " · ";color:var(--accent);
+  }
+  .step p{
+    margin:0 0 10px;font-size:12.5px;color:var(--ink-2);line-height:1.55;
+  }
+  .step p:last-child{margin-bottom:0}
+  .code-box{
+    position:relative;background:var(--bg);border:1px solid var(--hair);border-radius:4px;
+    padding:10px 44px 10px 12px;overflow-x:auto;
+    font-size:12px;line-height:1.6;color:var(--ink);
+  }
+  .code-box pre{margin:0;font-family:var(--mono);white-space:pre}
+  .copy-btn{
+    position:absolute;top:6px;right:6px;
+    background:var(--bg-2);border:1px solid var(--hair);border-radius:4px;
+    color:var(--muted);font-family:var(--mono);font-size:10.5px;
+    padding:4px 8px;cursor:pointer;
+    transition:color .12s ease,border-color .12s ease;
+  }
+  .copy-btn:hover{color:var(--ink);border-color:var(--accent)}
+  .copy-btn.copied{color:var(--ok);border-color:var(--ok)}
+
+  /* ---------- security ---------- */
+  .sec-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+  }
+  @media (max-width:640px){.sec-grid{grid-template-columns:1fr}}
+  .sec-card{
+    border:1px solid var(--hair);border-radius:6px;background:var(--bg-2);
+    padding:18px 20px;display:flex;flex-direction:column;gap:6px;
+  }
+  .sec-card .badge{
+    align-self:flex-start;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
+    background:var(--pill-bg);color:var(--pill-fg);border:1px solid var(--pill-border);
+    padding:2px 7px;border-radius:4px;margin-bottom:2px;
+  }
+  .sec-card h3{margin:0;font-size:13.5px;font-weight:700;color:var(--ink)}
+  .sec-card p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+
+  /* ---------- lightbox ---------- */
+  .lightbox{
+    position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:2000;
+    display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;
+  }
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top:56px;padding-top:18px;
+    border-top:1px solid var(--rule);
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    font-size:11.5px;color:var(--muted);letter-spacing:.04em;
+  }
+  footer .ascii{white-space:pre;color:var(--muted);font-size:11px;line-height:1.2}
+  :root:not([data-theme="dark"]) footer{position:relative}
+  :root:not([data-theme="dark"]) footer::before{
+    content:'p. 1';position:absolute;left:50%;transform:translateX(-50%);
+    font-size:11px;color:var(--muted);font-style:italic;
+  }
+  @media (max-width:480px){
+    :root:not([data-theme="dark"]) footer::before{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{
+      animation-duration:.01ms !important;transition-duration:.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../"><span class="dot" aria-hidden="true"></span>shreyash ranjan</a>
+      <nav aria-label="Primary">
+        <a href="../">home</a>
+        <a href="../#projects">projects</a>
+        <a href="https://github.com/codingshreyash/slope" target="_blank" rel="noopener">github</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light mode">☀</button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-head">
+          <svg class="hero-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="56" height="56" aria-hidden="true">
+            <rect width="128" height="128" rx="28" fill="#131317"/>
+            <rect x="6" y="6" width="116" height="116" rx="22" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+            <path d="M26 96C50 94 70 78 96 36" fill="none" stroke="url(#slope-g)" stroke-width="10.5" stroke-linecap="round"/>
+            <circle cx="99" cy="32" r="8.5" fill="#8B7CF6" fill-opacity="0.18"/>
+            <circle cx="99" cy="32" r="5.5" fill="#A79BFF"/>
+            <defs>
+              <linearGradient id="slope-g" x1="26" y1="96" x2="96" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#5B5EF0"/><stop offset="1" stop-color="#9C8EFF"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div>
+            <h1><span class="slash">/</span>slope</h1>
+          </div>
+        </div>
+
+        <p class="lead">Self-hosted personal finance dashboard for one user.</p>
+
+        <div class="hero-meta">
+          <span>Next.js + Postgres</span>
+          <span>Plaid Read-Only</span>
+          <span>WebAuthn Passkeys</span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/codingshreyash/slope" target="_blank" rel="noopener">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+            </svg>
+            View on GitHub
+          </a>
+          <a class="btn" href="#get-started">Quick Start ↓</a>
+        </div>
+      </section>
+
+      <!-- FEATURES & SCREENSHOT GALLERY -->
+      <section id="features">
+        <h2 class="h2"><span class="num">01</span> features<span class="rule" aria-hidden="true"></span></h2>
+
+        <div class="tabs" role="tablist" aria-label="Slope views">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-view="home">Net Worth</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="triage">Swipe Triage</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="cash-flow">Cash Flow</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="portfolio">Portfolio</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="transactions">1-tap Split</button>
+        </div>
+
+        <div class="showcase-frame">
+          <div class="showcase-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="showcase-route">slope / home</span>
+            <span>click image to zoom</span>
+          </div>
+          <div class="showcase-img-wrap" id="showcase-zoom" role="button" tabindex="0" aria-label="Zoom screenshot">
+            <img id="showcase-img" src="/assets/images/slope/home.png" alt="Slope Net Worth dashboard" />
+          </div>
+          <div class="showcase-caption">
+            <div>
+              <h3 id="showcase-title">Net Worth</h3>
+              <p id="showcase-desc">Slope sums every account balance daily. It shows only days where every account balance is known.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="feat-grid">
+          <button type="button" class="feat-card active" data-view="home">
+            <span class="ftitle">Net Worth</span>
+            <p class="fdesc">Sums every account balance daily and groups accounts so the total matches the rows below.</p>
+          </button>
+          <button type="button" class="feat-card" data-view="triage">
+            <span class="ftitle">Tinder-style Swipe Triage</span>
+            <p class="fdesc">Groups transactions that need review. Swipe or use keyboard shortcuts to classify them.</p>
+          </button>
+          <button type="button" class="feat-card" data-view="cash-flow">
+            <span class="ftitle">Cash Flow</span>
+            <p class="fdesc">Tracks monthly income, spending by category, and savings rate. Matches transfers so they net to zero.</p>
+          </button>
+          <button type="button" class="feat-card" data-view="portfolio">
+            <span class="ftitle">Portfolio TWR/XIRR</span>
+            <p class="fdesc">Calculates Time-Weighted Return and Money-Weighted Return. Compares gains against the S&amp;P 500.</p>
+          </button>
+          <button type="button" class="feat-card" data-view="transactions">
+            <span class="ftitle">1-tap Split</span>
+            <p class="fdesc">Splits shared bills in one tap with divide-by-2, 3, or 4 controls or a custom share amount.</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- HOW TO GET STARTED -->
+      <section id="get-started">
+        <h2 class="h2"><span class="num">02</span> how to get started<span class="rule" aria-hidden="true"></span></h2>
+
+        <div class="prereqs" aria-label="Prerequisites">
+          <span class="prereq">Node 22</span>
+          <span class="prereq">pnpm 10</span>
+          <span class="prereq">Postgres 16</span>
+          <span class="prereq">Plaid keys</span>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-head">
+              <h3 class="step-title">Clone</h3>
+            </div>
+            <p>Clone the repository and open the folder.</p>
+            <div class="code-box">
+              <button type="button" class="copy-btn" data-copy>copy</button>
+              <pre>git clone https://github.com/codingshreyash/slope.git &amp;&amp; cd slope</pre>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-head">
+              <h3 class="step-title">Install &amp; Configure .env.local</h3>
+            </div>
+            <p>Install dependencies, copy the example environment file, and generate a 32-byte key for <code>SLOPE_ENCRYPTION_KEY</code>. Set <code>DATABASE_URL</code>, <code>PLAID_CLIENT_ID</code>, <code>PLAID_SECRET</code>, and <code>CRON_SECRET</code> inside <code>.env.local</code>.</p>
+            <div class="code-box">
+              <button type="button" class="copy-btn" data-copy>copy</button>
+              <pre>pnpm install
+cp .env.example .env.local
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"</pre>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-head">
+              <h3 class="step-title">Migrate Postgres</h3>
+            </div>
+            <p>Start Postgres and apply the database schema.</p>
+            <div class="code-box">
+              <button type="button" class="copy-btn" data-copy>copy</button>
+              <pre>docker compose up -d db &amp;&amp; pnpm db:migrate</pre>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-head">
+              <h3 class="step-title">Start &amp; Claim with Passkey</h3>
+            </div>
+            <p>Start the server, open <code>http://localhost:3000/setup</code>, and register your passkey.</p>
+            <div class="code-box">
+              <button type="button" class="copy-btn" data-copy>copy</button>
+              <pre>pnpm dev</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECURITY & PRIVACY -->
+      <section id="security">
+        <h2 class="h2"><span class="num">03</span> security &amp; privacy<span class="rule" aria-hidden="true"></span></h2>
+
+        <div class="sec-grid">
+          <div class="sec-card">
+            <span class="badge">Encryption</span>
+            <h3>AES-256-GCM token sealing</h3>
+            <p>Slope encrypts every Plaid access token with AES-256-GCM before it writes to Postgres.</p>
+          </div>
+
+          <div class="sec-card">
+            <span class="badge">Authentication</span>
+            <h3>WebAuthn passkeys</h3>
+            <p>Slope protects your dashboard with hardware-backed passkeys and an idle session lock.</p>
+          </div>
+
+          <div class="sec-card">
+            <span class="badge">Access Scope</span>
+            <h3>Single-user read-only Plaid</h3>
+            <p>Slope connects to Plaid in read-only mode for one owner and cannot move money.</p>
+          </div>
+
+          <div class="sec-card">
+            <span class="badge">Data Integrity</span>
+            <h3>Zero fabricated history</h3>
+            <p>Slope displays only days where every account balance is known and never invents missing points.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>© 2026 · shreyash ranjan</div>
+      <div class="ascii">[ end of file ]</div>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed screenshot">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+<script>
+  (function () {
+    var VIEWS = {
+      home: {
+        src: '/assets/images/slope/home.png',
+        route: 'slope / home',
+        title: 'Net Worth',
+        alt: 'Slope Net Worth dashboard',
+        desc: 'Slope sums every account balance daily. It shows only days where every account balance is known.'
+      },
+      triage: {
+        src: '/assets/images/slope/triage.png',
+        route: 'slope / triage',
+        title: 'Tinder-style Swipe Triage',
+        alt: 'Slope Swipe Triage view',
+        desc: 'Slope groups transactions that need review. Swipe or use keyboard shortcuts to classify them.'
+      },
+      'cash-flow': {
+        src: '/assets/images/slope/cash-flow.png',
+        route: 'slope / cash-flow',
+        title: 'Cash Flow',
+        alt: 'Slope Cash Flow view',
+        desc: 'Slope tracks monthly income, category spending, and savings rate. Transfers between your accounts net to zero.'
+      },
+      portfolio: {
+        src: '/assets/images/slope/portfolio.png',
+        route: 'slope / portfolio',
+        title: 'Portfolio TWR/XIRR',
+        alt: 'Slope Portfolio TWR and XIRR view',
+        desc: 'Slope calculates Time-Weighted Return and Money-Weighted Return. It compares performance against the S&P 500.'
+      },
+      transactions: {
+        src: '/assets/images/slope/transactions.png',
+        route: 'slope / transactions',
+        title: '1-tap Split',
+        alt: 'Slope Transactions and 1-tap Split view',
+        desc: 'Split shared bills in one tap with divide-by-2, 3, or 4 controls or enter a custom share.'
+      }
+    };
+
+    var imgEl = document.getElementById('showcase-img');
+    var routeEl = document.getElementById('showcase-route');
+    var titleEl = document.getElementById('showcase-title');
+    var descEl = document.getElementById('showcase-desc');
+    var tabBtns = document.querySelectorAll('.tab-btn');
+    var featCards = document.querySelectorAll('.feat-card');
+
+    function selectView(key) {
+      var v = VIEWS[key];
+      if (!v) return;
+      imgEl.src = v.src;
+      imgEl.alt = v.alt;
+      routeEl.textContent = v.route;
+      titleEl.textContent = v.title;
+      descEl.textContent = v.desc;
+
+      tabBtns.forEach(function (b) {
+        b.setAttribute('aria-selected', b.getAttribute('data-view') === key ? 'true' : 'false');
+      });
+      featCards.forEach(function (c) {
+        c.classList.toggle('active', c.getAttribute('data-view') === key);
+      });
+    }
+
+    tabBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        selectView(b.getAttribute('data-view'));
+      });
+    });
+    featCards.forEach(function (c) {
+      c.addEventListener('click', function () {
+        selectView(c.getAttribute('data-view'));
+      });
+    });
+
+    // Lightbox
+    var zoomTrigger = document.getElementById('showcase-zoom');
+    var lightbox = document.getElementById('lightbox');
+    var lightboxImg = document.getElementById('lightbox-img');
+
+    function openLightbox() {
+      lightboxImg.src = imgEl.src;
+      lightboxImg.alt = imgEl.alt;
+      lightbox.classList.add('open');
+    }
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+    }
+    zoomTrigger.addEventListener('click', openLightbox);
+    zoomTrigger.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openLightbox();
+      }
+    });
+    lightbox.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+        closeLightbox();
+      }
+    });
+
+    // Theme toggle
+    var toggleBtn = document.getElementById('theme-toggle');
+    function syncTheme(theme) {
+      toggleBtn.textContent = theme === 'dark' ? '☀' : '◐';
+      toggleBtn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    syncTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+    toggleBtn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      syncTheme(next);
+    });
+
+    // Copy code buttons
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pre = btn.parentElement.querySelector('pre');
+        if (!pre) return;
+        var text = pre.textContent;
+        var done = function () {
+          btn.textContent = 'copied';
+          btn.classList.add('copied');
+          setTimeout(function () {
+            btn.textContent = 'copy';
+            btn.classList.remove('copied');
+          }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {});
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>
