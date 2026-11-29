@@ -1,6 +1,10 @@
 # Shreyash Ranjan
 
-> Applied Researcher at NVIDIA (starting Feb 2027; Software Engineer Intern in Applied Research May–Dec 2026) and Computer Science student at the University of Pittsburgh (BS in Computer Science, Concentration in Mathematics).
+> Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigates adversarial attacks and vulnerabilities in multimodal AI systems.
+
+## Bio
+
+Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigates adversarial attacks and vulnerabilities in multimodal AI systems. Previously, he worked on infrastructure and IAM at Coinbase, developing AI-driven approaches to access governance and security analysis. Before Coinbase, he worked on applied AI systems for defense logistics at Palantir, developed tools to streamline fraud investigations at Vanguard, and worked on computer vision and machine learning applications at Lockheed Martin.
 
 ## About
 
