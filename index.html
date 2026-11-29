@@ -262,8 +262,11 @@
     100%{opacity:0.45}
   }
   .hero .role{
-    color:var(--ink-2);max-width:48ch;text-wrap:pretty;
+    color:var(--ink-2);max-width:64ch;text-wrap:pretty;
     font-size:14px;margin:0;line-height:1.65;
+  }
+  @media (min-width:641px){
+    .role-prev{white-space:nowrap}
   }
   .hero .meta{
     margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 20px;
@@ -746,7 +749,7 @@
 
           <p class="role">
             Applied Researcher @ <a href="https://www.nvidia.com" target="_blank" rel="noopener" class="co-nvidia">NVIDIA</a><br />
-            Previously: <a href="https://www.coinbase.com" target="_blank" rel="noopener" class="co-coinbase">Coinbase</a>, <a href="https://www.palantir.com" target="_blank" rel="noopener" class="co-palantir">Palantir</a>, <a href="https://www.vanguard.com" target="_blank" rel="noopener" class="co-vanguard">Vanguard</a>, <a href="https://www.lockheedmartin.com" target="_blank" rel="noopener" class="co-lockheed">Lockheed Martin</a>
+            <span class="role-prev">Previously: <a href="https://www.coinbase.com" target="_blank" rel="noopener" class="co-coinbase">Coinbase</a>, <a href="https://www.palantir.com" target="_blank" rel="noopener" class="co-palantir">Palantir</a>, <a href="https://www.vanguard.com" target="_blank" rel="noopener" class="co-vanguard">Vanguard</a>, <a href="https://www.lockheedmartin.com" target="_blank" rel="noopener" class="co-lockheed">Lockheed Martin</a></span>
           </p>
 
           <div class="meta">
