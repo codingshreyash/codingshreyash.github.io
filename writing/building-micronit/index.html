@@ -314,10 +314,10 @@
         <div class="tldr">
           <p class="label">tl;dr</p>
           <ul>
-            <li>I added 501,064 lines of code across 23 repos this year, a lot of it with agents. The way we review code hasn’t kept up with the way we write it.</li>
-            <li>Micronit is an open-source code reviewer that runs in GitHub Actions on free inference APIs. No server, no database.</li>
-            <li>On real PRs it isn’t close to the paid reviewers yet. The first version found about 4% of the known defects, and some of that was bugs in my own reviewer.</li>
-            <li>A small decision model is good at choosing which parts of a PR a stronger model should read first. It isn’t good at choosing what to skip.</li>
+            <li>I added around 500k lines of code this year, a lot of it with agents. I was curious how much of that code actually got reviewed.</li>
+            <li>I built Micronit, an open-source code reviewer that runs in GitHub Actions using free inference APIs.</li>
+            <li>My initial results on real PRs were pretty bad. Some of that was attributable to the models, but some of it was bugs in my own implementation.</li>
+            <li>I’ve been experimenting with decision models to prioritize which parts of a PR should be reviewed by stronger models when inference is limited. The initial results are promising.</li>
           </ul>
         </div>
         <p>I was curious the other day about how much code I’ve written this year, especially given how much of my development workflow now involves coding agents. So I ran <code>git log --numstat</code> across the repos on my laptop and got some pretty interesting numbers.</p>
@@ -336,16 +336,16 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
 
       <section class="prose">
         <h2 class="h2"><span class="num">01</span> How I write code outside of work<span class="rule" aria-hidden="true"></span></h2>
-        <p>Have you ever seen what chefs eat when they get home from work? It’s usually not some elaborate meal that adheres to everything they’ve learned about cooking. It’s something quick that tastes good and doesn’t require a whole lot of effort.</p>
-        <p>I think I’m pretty similar when it comes to writing software outside of work.</p>
-        <p>I commit directly to main, make questionable architectural decisions, and sometimes have a pretty poor security posture (which is particularly funny given what I do for work).</p>
-        <p>A lot of what I enjoy about writing software outside of work is getting to spend time on things I don’t necessarily get to do at work. I really enjoy working on UI/UX, experimenting with interesting features, and generally having an outlet for my creativity. Agents have made that considerably more enjoyable because the time between having an idea and actually being able to play around with it has gotten so much shorter.</p>
+        <p>I’d like to think I have pretty decent engineering practices given how long I’ve been writing software, but have you ever seen what chefs eat after a long day at work?</p>
+        <p>It’s usually not some elaborate meal. They know how to make one, but they probably don’t have the patience to do it after spending the entire day cooking.</p>
+        <p>I’m pretty similar with my personal projects. I commit directly to main, make questionable architectural decisions, and sometimes have a pretty poor security posture (which is particularly funny given what I do for work).</p>
+        <p>Outside of work, I get to spend more time on things like UI/UX and building features I find interesting. Agents have made that considerably more enjoyable because the time between having an idea and actually being able to play around with it has gotten so much shorter.</p>
         <p>What usually ends up happening is that I’ll build a bunch of things and then spend a few days making passes through the codebase, cleaning up AI slop, removing dead code, consolidating abstractions, fixing security issues, and reconsidering some of the architectural decisions I made along the way.</p>
         <p>I’ve noticed a similar shift at <a href="https://pittcsc.org" target="_blank" rel="noopener">PittCSC</a>. A few years ago, there were usually only a handful of people who understood our codebase well enough to make substantial changes to it. Nowadays, I think anyone who’s sufficiently interested can get pretty far with an agent. They’re remarkably good at navigating unfamiliar codebases, and the barrier to contributing is much lower than it used to be.</p>
         <p>The problem is that we can also accumulate technical debt at a much faster rate than we used to.</p>
         <p>I don’t particularly want to give up the speed at which I can build things now, nor do I want to introduce a bunch of engineering processes into projects that I work on for fun.</p>
         <p>What I would like is to catch more of these issues as I’m introducing them, rather than having to go back and clean up everything a few weeks later.</p>
-        <p>So naturally, I started looking into AI code reviewers.</p>
+        <p>I started looking into AI code reviewers.</p>
         <p>There are already some pretty good ones out there (<a href="https://www.greptile.com" target="_blank" rel="noopener">Greptile</a>, <a href="https://www.coderabbit.ai" target="_blank" rel="noopener">CodeRabbit</a>, <a href="https://www.qodo.ai" target="_blank" rel="noopener">Qodo</a>, etc.). My issue with using them for CSC was largely the cost, especially given that we’re a student organization and the people contributing to our repos change every semester.</p>
         <p>So the question was how much of what these tools do could be replicated using <a href="https://docs.github.com/en/actions" target="_blank" rel="noopener">GitHub Actions</a> and the free inference APIs that are already available to us.</p>
       </section>
@@ -430,12 +430,11 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
 
       <section class="prose">
         <h2 class="h2"><span class="num">06</span> Where should we spend our inference budget?<span class="rule" aria-hidden="true"></span></h2>
-        <p>This ended up being the part of the project I was most interested in.</p>
         <p>One of the stronger free models I was experimenting with had a limit of 20 requests per day. Given that constraint, reviewing every part of a sufficiently large PR with that model wasn’t particularly feasible.</p>
         <p>My initial thought was that not every part of a diff necessarily warrants the same amount of inference. A change to an authorization function and a change to a CSS file, for instance, might have very different implications (though obviously the file type alone isn’t enough to determine that).</p>
         <p>The question was whether a smaller, cheaper model could identify which portions of a PR would benefit most from being reviewed by a stronger model.</p>
         <p>I experimented with a <span class="term" tabindex="0" data-def="A small model that answers a yes or no question with a probability. It does not write text.">decision model</span> that answers a set of questions about each chunk of the diff. It doesn’t generate a review. It only has to identify the portions of the code that are more likely to contain defects.</p>
-        <p>The setup, in enough detail to reproduce it:</p>
+        <p>Here’s how I ran the experiment:</p>
         <ul>
           <li><b>Chunks.</b> Each file’s diff is split into chunks of at most about 2,500 tokens. Hunks are kept whole when they fit and split between lines when they don’t, so every changed line is in exactly one chunk. The 37 PRs came to 489 chunks.</li>
           <li><b>Questions.</b> Each chunk goes to the decision model with four yes/no questions, and it returns a probability for each one. Does the change add a security defect (injection, path traversal, a missing or bypassable authorization check, trust in client-controlled data)? A behaviour defect (wrong condition or operator, off-by-one, an unhandled null or empty case, a lost error)? A concurrency defect (race condition, lost update, missing lock or transaction, an operation that isn’t awaited)? A regression (breaking behaviour callers depend on, or removing a safeguard)?</li>
@@ -443,13 +442,14 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
           <li><b>Budget.</b> The 30% is measured in tokens. Chunks are taken in rank order until 30% of that PR’s diff tokens are used.</li>
           <li><b>Labels.</b> The benchmark describes each defect in prose, not by line number. So in separate requests, which the ranking never sees, I asked the decision model whether the code for each known defect appears in each chunk, and assigned the defect to its highest-scoring chunk if that score was at least 0.5. That placed 115 of the 120 defects.</li>
         </ul>
-        <p>The labelling is the weakest part, since the same model does the ranking and the labelling. A second model, Nemotron, agreed with all 64 placements it answered for and said yes for a random other chunk in 3 of 63, but it only got through about half of the defects.</p>
-        <p>To evaluate this, I used 37 PRs containing 115 known defects and simulated a scenario where the stronger model could only review 30% of each PR.</p>
+        <p>The labelling is the weakest part, since the same model does the ranking and the labelling. A second model, Nemotron, agreed with all 64 placements it answered for and said yes for a random other chunk in 3 of 63, but it only got through about half of the defects. Two models agreeing isn’t the same as ground truth, so the labels are still an estimate.</p>
+        <p>To evaluate this, I used 37 PRs and the 115 defects that were successfully mapped to a chunk (there were 120 known defects; five couldn’t be mapped), and simulated a scenario where the stronger model could only review 30% of each PR.</p>
         <div class="tbl-scroll">
           <table>
-            <thead><tr><th>Selection strategy</th><th class="num">Known defects covered</th><th aria-hidden="true"></th></tr></thead>
+            <thead><tr><th>Selection strategy</th><th class="num">Defects covered</th><th aria-hidden="true"></th></tr></thead>
             <tbody>
-              <tr class="me"><td>Decision model</td><td class="num">67%</td><td class="barcell" aria-hidden="true"><span class="fill me" style="width:67%"></span></td></tr>
+              <tr class="me"><td>General + specific questions</td><td class="num">67%</td><td class="barcell" aria-hidden="true"><span class="fill me" style="width:67%"></span></td></tr>
+              <tr class="me"><td>General questions only</td><td class="num">64%</td><td class="barcell" aria-hidden="true"><span class="fill me" style="width:64%"></span></td></tr>
               <tr><td>Static risk patterns</td><td class="num">51%</td><td class="barcell" aria-hidden="true"><span class="fill" style="width:51%"></span></td></tr>
               <tr><td>Smallest files first</td><td class="num">49%</td><td class="barcell" aria-hidden="true"><span class="fill" style="width:49%"></span></td></tr>
               <tr><td>Random selection</td><td class="num">41%</td><td class="barcell" aria-hidden="true"><span class="fill" style="width:41%"></span></td></tr>
@@ -457,9 +457,10 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
             </tbody>
           </table>
         </div>
+        <p class="cap">Defect coverage at a 30% token budget. Development set: 37 PRs, 489 chunks, 115 mapped defects.</p>
         <p>The classifier isn’t actually finding 67% of the bugs here. It’s selecting portions of the diff that contain 67% of the known bugs. Whether the downstream model can then identify those bugs is a separate question.</p>
         <p>I also tested 16 more specific questions about individual bug types, using pattern checks to decide when to ask them. They increased coverage from 64% to 67%, but I don’t yet know whether that difference will hold up.</p>
-        <p>First, even relatively simple static patterns performed better than random selection. Second, selecting the largest files first performed worse than random, which suggests that file size isn’t a particularly useful proxy for where we should spend our inference budget.</p>
+        <p>Even simple static patterns beat random selection. Interestingly, prioritizing larger files performed worse than random.</p>
         <p>The decision model did better than the other approaches at this budget. I haven’t evaluated it on the <span class="term" tabindex="0" data-def="Pull requests that are kept apart and not used during development. You measure on them one time, at the end, to get an honest result.">held-out PRs</span> yet.</p>
         <p>Using the classifier to skip portions of the diff altogether didn’t work nearly as well. Skipping the lowest-scored 29% of the diff would have already excluded about 10% of the known defects.</p>
         <p>The other caveat is that the classifier itself consumes tokens. In my experiments, it consumed more tokens than the routing strategy saved. The benefit here is primarily in reducing requests to the stronger model, not reducing total inference.</p>
@@ -472,8 +473,11 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
         <p>The best-performing free model in my smaller test set was NVIDIA’s Nemotron, which identified all ten planted bugs and produced no findings on the eight clean PRs. Reviews took approximately 30 seconds each.</p>
         <p>That test set is small, and planted bugs are easier to find than the ones people actually introduce in larger codebases. The real PR benchmark is the evaluation that matters, and that’s what I’m continuing to work on.</p>
         <p>Running Micronit in GitHub Actions means CSC doesn’t need to maintain a separate service. But if you use an external model provider, your code still gets sent to that provider.</p>
-        <p>I’m hoping this catches some of the mess I’d otherwise spend a weekend cleaning up, and that it helps people at CSC keep shipping without making the codebase harder to work on.</p>
-        <p>The code and benchmark results are at <a href="https://github.com/pittcsc/micronit" target="_blank" rel="noopener">github.com/pittcsc/micronit</a>. If you try it on your own repo, I’d be interested in seeing what it misses.</p>
+        <p>There’s also an interesting security problem here. The reviewer is reading code written by someone who might actively want the reviewer to miss something. Micronit doesn’t execute the code in a PR, but the diff itself is still an untrusted input to the model.</p>
+        <p>I haven’t spent nearly as much time evaluating this as I’d like to.</p>
+        <p>I’ll probably still commit directly to main, spend too much time on some obscure UI detail, and build things before I’ve properly thought through the architecture. Micronit runs on pull requests, so for those projects I’d use its local command, which reviews a branch before it’s pushed.</p>
+        <p>I’m hoping Micronit catches some of the mess I’d otherwise spend a weekend cleaning up, and that it helps people at CSC keep shipping without making the codebase harder to work on.</p>
+        <p>The code and benchmark results are at <a href="https://github.com/pittcsc/micronit" target="_blank" rel="noopener">github.com/pittcsc/micronit</a>. If you try it on your own repo, I’d be particularly interested in seeing what it misses.</p>
       </section>
     </main>
 
