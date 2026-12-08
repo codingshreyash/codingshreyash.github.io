@@ -189,6 +189,19 @@
   td.barcell .fill.me{background:var(--bar)}
   @media (max-width:640px){ td.barcell{display:none} th:last-child{display:none} #tip{max-width:calc(100vw - 32px)} }
 
+  .term-out{
+    font-family:var(--mono);font-size:13px;line-height:1.7;margin:4px 0 22px;max-width:70ch;
+    background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;padding:14px 16px;
+    overflow-x:auto;white-space:pre;color:var(--ink);font-variant-numeric:tabular-nums;
+  }
+  .term-out .c{color:var(--muted)}
+  .term-out .p{color:var(--accent);font-weight:700}
+  .term-out b{font-weight:700}
+  .term-out .add{color:#2da44e}
+  .term-out .del{color:#cf222e}
+  [data-theme="dark"] .term-out .add{color:#3fb950}
+  [data-theme="dark"] .term-out .del{color:#f85149}
+
   footer{
     margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);
     display:flex;justify-content:space-between;align-items:center;gap:12px;
@@ -262,12 +275,13 @@
 
       <section class="prose">
         <p>I was curious the other day about how much code I’ve written this year, especially given how much of my development workflow now involves coding <span class="term" tabindex="0" data-def="AI programs that write and change code. A person gives the instructions and examines the result.">agents</span>. So I ran <span class="term" tabindex="0" data-def="A git command that shows, for each commit, the number of lines added and removed in each file."><code>git log --numstat</code></span> across the repos on my laptop and got some pretty interesting numbers.</p>
-        <div class="stat">
-          <div><div class="n">501,064</div><div class="l">lines added</div></div>
-          <div><div class="n">86,452</div><div class="l">lines deleted</div></div>
-          <div><div class="n">2,027</div><div class="l">commits</div></div>
-          <div><div class="n">23</div><div class="l">repos</div></div>
-        </div>
+        <pre class="term-out" aria-label="Output of the git log count"><span class="c"># every repo on my laptop, my commits, since jan 1</span>
+<span class="p">$</span> git log --numstat --since=2026-01-01 --author=shreyash
+
+repos              <b>23</b>
+commits         <b>2,027</b>
+lines added   <b>501,064</b>  <span class="add">+++++++++++++++++++++++</span>
+lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
         <p>Across 23 repos and 2,027 commits, I’ve added 501,064 lines of code and deleted another 86,452. This excludes things like <span class="term" tabindex="0" data-def="Files that a package manager writes automatically. They record the exact version of each dependency.">lockfiles</span>, build artifacts, data files, and all the work I’ve done at <a href="https://www.nvidia.com" target="_blank" rel="noopener">NVIDIA</a> and <a href="https://www.coinbase.com" target="_blank" rel="noopener">Coinbase</a>.</p>
         <p>Now, obviously I didn’t write half a million lines of code myself. A large portion of that was written with the help of agents, and the number itself is a measure of cumulative additions, not how much unique code I’ve produced. I don’t think lines of code is a particularly useful measure of productivity either.</p>
         <p>What I was more interested in was how much of that code actually got reviewed, and whether the way we review code has kept up with the way we write it.</p>
