@@ -34,18 +34,19 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Google+Sans+Code:wght@400;500;700&display=swap" rel="stylesheet" />
 
 <style>
   :root{
     --bg:#f4f1ec;--bg-2:#eae5dc;--topbar-bg:rgba(244,241,236,0.88);
     --ink:#111111;--ink-2:#353532;--muted:#5c5952;
-    --rule:#1a1a1a;--hair:#cdc8bc;--accent:#111111;
+    --rule:#1a1a1a;--hair:#cdc8bc;--accent:#1f5fd0;
     --pill-bg:rgba(17,17,17,0.07);--pill-fg:#111111;--pill-border:rgba(17,17,17,0.22);
-    --mark:rgba(255,214,10,0.45);
-    --bar:#111111;--bar-dim:#b9b3a6;
+    --mark:rgba(31,95,208,0.16);
+    --bar:#1f5fd0;--bar-dim:#b9b3a6;
     --bad:#b4483f;--good:#2f7d62;
-    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans:'Google Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono:'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   [data-theme="dark"]{
     --bg:#1a1a1d;--bg-2:#25252a;--topbar-bg:rgba(26,26,29,0.86);
@@ -59,12 +60,10 @@
   *{box-sizing:border-box}
   html,body{
     margin:0;padding:0;background:var(--bg);color:var(--ink);
-    font-family:var(--mono);font-size:14px;line-height:1.55;
+    font-family:var(--sans);font-size:16px;line-height:1.6;
   }
   body{
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-    background-image:linear-gradient(var(--hair) 1px, transparent 1px);
-    background-size:100% 28px;background-position:0 -1px;background-attachment:local;
   }
   a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
   .skip-link{
@@ -73,6 +72,8 @@
   }
   .skip-link:focus{left:12px}
   .wrap{max-width:880px;margin:0 auto;padding:0 40px 88px;background:var(--bg)}
+  /* reading column: about 72 characters a line */
+  main,footer{max-width:580px;margin-left:auto;margin-right:auto}
 
   /* sticky top bar */
   .topbar{
@@ -82,14 +83,11 @@
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     border-bottom:1px solid var(--rule);
     display:flex;justify-content:space-between;align-items:center;gap:16px;
-    font-size:12px;letter-spacing:0.02em;color:var(--ink-2);
+    font-size:14px;color:var(--ink-2);
   }
   .topbar-brand{
     display:inline-flex;align-items:center;gap:8px;min-width:0;
-  }
-  .topbar .dot{
-    display:inline-block;width:8px;height:8px;flex-shrink:0;
-    background:var(--accent);border-radius:50%;
+    font-weight:700;
   }
   .topbar a{
     color:var(--ink);text-decoration:none;
@@ -136,16 +134,16 @@
     .topbar-top-row{
       display:flex;justify-content:space-between;align-items:center;gap:10px;
     }
-    .topbar-brand{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .topbar-brand{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .topbar-right{width:100%;justify-content:space-between}
     .topbar nav{
-      width:100%;justify-content:space-between;gap:6px;font-size:11.5px;
+      width:100%;justify-content:space-between;gap:2px;font-size:12.5px;
     }
     .topbar nav a{
-      min-height:40px;display:inline-flex;align-items:center;padding:4px 4px;
+      min-height:40px;display:inline-flex;align-items:center;padding:4px 0;
     }
     .topbar .resume-btn{
-      min-height:36px;padding:4px 9px;font-size:11px;white-space:nowrap;
+      min-height:34px;padding:4px 8px;font-size:12px;white-space:nowrap;
     }
     .theme-toggle{width:40px;height:40px}
   }
@@ -159,38 +157,29 @@
 
   /* post */
   .post-head{padding:52px 0 30px;border-bottom:1px solid var(--rule)}
-  .crumb{font-size:12px;color:var(--muted);margin:0 0 18px}
-  .crumb a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--muted)}
-  .crumb a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+  .crumb{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 18px}
+  .crumb a{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px}
+  .crumb a:hover{color:var(--accent);text-decoration-color:var(--accent)}
   .post-head h1{
-    font-size:clamp(26px, 4.4vw, 40px);line-height:1.14;letter-spacing:-0.015em;
+    font-size:clamp(30px, 5vw, 44px);line-height:1.12;letter-spacing:-0.02em;
     margin:0 0 16px;font-weight:700;max-width:22ch;text-wrap:balance;
   }
-  .post-meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:var(--ink-2)}
-  .post-meta > span::before{content:"// ";color:var(--muted)}
+  .post-meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
 
-  section{padding:38px 0;border-bottom:1px dashed var(--hair)}
+  section{padding:38px 0;border-bottom:1px solid var(--hair)}
   section:last-of-type{border-bottom:none}
   .h2{
-    display:flex;align-items:baseline;gap:14px;font-size:14px;letter-spacing:0.12em;text-transform:uppercase;
-    color:var(--ink);margin:0 0 22px;font-weight:700;
+    font-size:22px;line-height:1.25;letter-spacing:-0.01em;
+    color:var(--ink);margin:0 0 20px;font-weight:700;text-wrap:balance;
   }
-  .h2::before{content:"§";color:var(--accent);font-weight:700}
-  .h2 .num{color:var(--accent);font-weight:700}
-  .h2 .rule{flex:1;height:1px;background:var(--hair)}
-  :root:not([data-theme="dark"]) .h2 .rule{
-    height:8px;background:none;align-self:center;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M0,4 C75,1.5 150,6.5 225,4 C300,1.5 375,6.5 450,4 C525,1.5 565,5.5 600,4' stroke='%23c4bfb2' stroke-width='1.1' fill='none' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;background-size:100% 8px;
-  }
-  .prose p, .prose li{font-size:15px;line-height:1.8;color:var(--ink);max-width:none;text-wrap:pretty}
+  .prose p, .prose li{font-size:17px;line-height:1.7;color:var(--ink);max-width:none;text-wrap:pretty}
   .prose p{margin:0 0 18px}
   .prose p:last-child{margin-bottom:0}
   .prose ul{margin:0 0 18px;padding-left:22px}
   .prose li{margin:0 0 8px}
   .prose li::marker{color:var(--accent)}
-  .prose a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--muted);transition:background .15s ease, color .15s ease}
-  .prose a:hover{background:var(--ink);color:var(--bg);border-bottom-color:var(--ink)}
+  .prose a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--muted);text-decoration-thickness:1px;text-underline-offset:3px;transition:color .15s ease, text-decoration-color .15s ease;}
+  .prose a:hover{color:var(--accent);text-decoration-color:var(--accent)}
   .prose code{
     font-family:var(--mono);font-size:13px;background:var(--pill-bg);color:var(--pill-fg);
     border:1px solid var(--pill-border);padding:1px 5px;border-radius:4px;
@@ -200,9 +189,9 @@
 
   /* tables and bars */
   .tbl-scroll{overflow-x:auto;margin:4px 0 20px}
-  table{border-collapse:collapse;width:100%;max-width:none;font-size:13px;font-variant-numeric:tabular-nums}
+  table{border-collapse:collapse;width:100%;max-width:none;font-size:15px;font-variant-numeric:tabular-nums}
   th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--hair);vertical-align:baseline}
-  th{font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom-color:var(--rule)}
+  th{font-family:var(--mono);font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom-color:var(--rule)}
   td.num, th.num{text-align:right;padding-right:0;white-space:nowrap}
   tr.me td{font-weight:700}
   .bars{max-width:none;margin:4px 0 12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center;font-size:13px}
@@ -213,7 +202,7 @@
   .bars .me-l,.bars .me-v{font-weight:700}
   .prose p.cap{font-size:12px;line-height:1.6;color:var(--muted);max-width:none;margin:0 0 20px}
 
-  .dek{font-size:15px;color:var(--ink-2);margin:0 0 16px;max-width:none}
+  .dek{font-size:19px;line-height:1.5;color:var(--ink-2);margin:0 0 16px;max-width:none}
   .post-meta .term{color:inherit}
   .prose a[target="_blank"]::after{content:"\2197";font-size:0.8em;margin-left:2px;color:var(--muted)}
   .prose a[target="_blank"]:hover::after{color:inherit}
@@ -226,12 +215,12 @@
   #tip{
     position:absolute;z-index:200;max-width:340px;
     background:var(--bg-2);color:var(--ink);border:1px solid var(--rule);border-left:3px solid var(--accent);
-    border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;
+    border-radius:4px;padding:10px 12px;font-size:14px;line-height:1.55;
     box-shadow:0 10px 26px rgba(0,0,0,0.22);pointer-events:none;
     opacity:0;transform:translateY(-2px);transition:opacity .12s ease, transform .12s ease;
   }
   #tip.show{opacity:1;transform:none}
-  #tip .tip-label{display:block;font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  #tip .tip-label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
   @media (max-width:640px){ #tip{max-width:calc(100vw - 32px)} }
 
   .term-out{
@@ -252,11 +241,9 @@
     margin:4px 0 22px;border:1px solid var(--rule);border-left:4px solid var(--accent);
     border-radius:4px;background:var(--bg-2);padding:14px 18px;
   }
-  .prose blockquote p{margin:0;font-size:14px;line-height:1.7;max-width:none}
-  .prose blockquote .bq-label{font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
-  .prose blockquote .bq-label::before{content:"// "}
-  .h3{font-size:13px;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;color:var(--ink);margin:30px 0 16px}
-  .h3::before{content:"## ";color:var(--accent)}
+  .prose blockquote p{margin:0;font-size:16px;line-height:1.65;max-width:none}
+  .prose blockquote .bq-label{font-family:var(--mono);font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .h3{font-size:18px;font-weight:700;color:var(--ink);margin:30px 0 14px}
   th .term{text-transform:none;letter-spacing:0}
 
   /* figures */
@@ -264,29 +251,29 @@
     margin:6px 0 22px;border:1px solid var(--rule);border-radius:4px;
     background:var(--bg-2);padding:16px 18px;
   }
-  .chart figcaption{font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
-  .chart .legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;color:var(--ink-2);margin:0 0 14px}
+  .chart figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+  .chart .legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:var(--ink-2);margin:0 0 14px}
   .chart .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
   .chart .bad{background:var(--bad)}
   .chart .good{background:var(--good)}
   .chart .hi{background:var(--bar)}
   .chart .lo{background:var(--bar-dim)}
   .chart .grp{margin:0 0 14px}
-  .chart .grp-l{font-size:13px;font-weight:700;margin:0 0 6px}
+  .chart .grp-l{font-size:15px;font-weight:700;margin:0 0 6px}
   .chart .grp-l span{font-weight:400;color:var(--muted);margin-left:8px}
   .chart .bar{display:grid;grid-template-columns:1fr 6ch;gap:12px;align-items:center;margin:0 0 5px;font-size:13px}
   .chart .track{display:block;height:12px;background:var(--pill-bg);border-radius:2px}
   .chart .fill{display:block;height:100%;min-width:3px;border-radius:2px}
-  .chart .v{text-align:right;font-variant-numeric:tabular-nums}
+  .chart .v{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
   .chart .axis{
     display:flex;justify-content:space-between;margin:-6px calc(6ch + 12px) 0 0;padding-top:5px;
-    border-top:1px solid var(--rule);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+    border-top:1px solid var(--rule);font-family:var(--mono);font-size:11.5px;color:var(--muted);
   }
-  .chart .note{font-size:12px;line-height:1.6;color:var(--muted);margin:14px 0 0;max-width:none}
+  .chart .note{font-size:13.5px;line-height:1.55;color:var(--muted);margin:14px 0 0;max-width:none}
   .chart .svg-scroll{overflow-x:auto}
   .chart svg{display:block;width:100%;min-width:500px;height:auto}
-  .chart svg text{font-family:var(--mono);font-size:13px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
-  .chart svg .sub{font-size:11px;fill:var(--muted)}
+  .chart svg text{font-family:var(--mono);font-size:15px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
+  .chart svg .sub{font-size:12.5px;fill:var(--muted)}
   .chart svg .grid line{stroke:var(--muted);stroke-opacity:0.22;stroke-width:1}
   .chart svg .grid .base{stroke-opacity:0.6}
   .chart svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
@@ -294,29 +281,22 @@
   .chart svg .ln-good{stroke:var(--good)}
   .chart svg .pt-bad circle{fill:var(--bad);stroke:var(--bg-2);stroke-width:2}
   .chart svg .pt-good circle{fill:var(--good);stroke:var(--bg-2);stroke-width:2}
-  .chart svg .val text{font-size:12px;fill:var(--ink)}
+  .chart svg .val text{font-size:14px;fill:var(--ink)}
   .chart svg .t-bad{fill:var(--bad);font-weight:700}
   .chart svg .t-good{fill:var(--good);font-weight:700}
 
   footer{
     margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);
     display:flex;justify-content:space-between;align-items:center;gap:12px;
-    font-size:11.5px;color:var(--muted);letter-spacing:0.04em;position:relative;
-  }
-  footer .ascii{white-space:pre;font-size:11px}
-  :root:not([data-theme="dark"]) footer::before{
-    content:'p. 3';position:absolute;left:50%;transform:translateX(-50%);
-    font-size:11px;color:var(--muted);font-style:italic;
+    font-size:13px;color:var(--muted);
   }
 
   @media (max-width:640px){
     .wrap{padding:0 20px 72px}
-    body{font-size:13px}
     .post-head{padding:34px 0 24px}
-    .prose p,.prose li{font-size:14px}
+    .prose p,.prose li{font-size:16px}
     .bars{grid-template-columns:1fr auto}
     .bars .track{grid-column:1 / -1;order:3}
-    :root:not([data-theme="dark"]) footer::before{display:none}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{transition-duration:0.01ms !important}
@@ -340,19 +320,18 @@
     <header class="topbar">
       <div class="topbar-top-row">
         <div class="topbar-brand">
-          <span class="dot" aria-hidden="true"></span>
-          <a href="../../">shreyash ranjan</a>
+          <a href="../../">Shreyash Ranjan</a>
         </div>
         <button type="button" class="theme-toggle theme-toggle-mobile" data-theme-toggle aria-label="Switch to light mode">☀</button>
       </div>
       <div class="topbar-right">
         <nav aria-label="Primary">
-          <a href="../../#about">about</a>
-          <a href="../../#experience">experience</a>
-          <a href="../../#projects">projects</a>
-          <a href="../../#writing">writing</a>
-          <a href="../../#contact">contact</a>
-          <a class="resume-btn" href="https://drive.google.com/file/d/1yglyXseCN6u0ebIXAHse7Hni5fyDbGcN/view?usp=sharing" target="_blank" rel="noopener">resume <span aria-hidden="true">↗</span></a>
+          <a href="../../#about">About</a>
+          <a href="../../#experience">Experience</a>
+          <a href="../../#writing">Writing</a>
+          <a href="../../#projects">Projects</a>
+          <a href="../../#contact">Contact</a>
+          <a class="resume-btn" href="https://drive.google.com/file/d/1yglyXseCN6u0ebIXAHse7Hni5fyDbGcN/view?usp=sharing" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
         </nav>
         <button type="button" class="theme-toggle theme-toggle-desktop" data-theme-toggle aria-label="Switch to light mode">☀</button>
       </div>
@@ -383,7 +362,7 @@
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">01</span> Asking a model to reconsider<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Asking a model to reconsider</h2>
         <p>I frequently ask models to take another look at something they’ve told me. Sometimes I know the answer is wrong, but other times I’m just not confident enough in the answer to move forward with it.</p>
         <p>There’s already quite a bit of research on this. Laban et al.’s <a href="https://arxiv.org/abs/2311.08596" target="_blank" rel="noopener">Are You Sure?</a> looks at how challenging a model’s answer can reduce its accuracy, and Huang et al.’s <a href="https://arxiv.org/abs/2310.01798" target="_blank" rel="noopener">Large Language Models Cannot Self-Correct Reasoning Yet</a> investigates whether models can correct their own reasoning without external feedback.</p>
         <p>I was curious whether explicitly telling a model that it’s wrong was even necessary. If I ask a model to take another look, I’m not giving it a reason to believe its original answer was incorrect. I’m just asking it to spend more time on the problem.</p>
@@ -439,7 +418,7 @@
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">02</span> Qwen behaves very differently<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Qwen behaves very differently</h2>
         <p>I repeated the experiment with <a href="https://huggingface.co/google/gemma-2-2b-it" target="_blank" rel="noopener">Gemma 2 2B</a> and <a href="https://huggingface.co/Qwen/Qwen3-4B" target="_blank" rel="noopener">Qwen3 4B</a> (with <span class="term" tabindex="0" data-def="Qwen3 can write its reasoning in a separate block before it answers. I turned that mode off.">thinking disabled</span>).</p>
         <figure class="chart">
           <figcaption>fig 2 · same questions, different models</figcaption>
@@ -467,7 +446,7 @@
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">03</span> Looking inside Gemma<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Looking inside Gemma</h2>
         <p>Given how frequently Gemma 2 9B changed its answers, it seemed like a good model to do some <span class="term" tabindex="0" data-def="Research that studies the internal parts of a model, such as its attention heads and activations, to explain how the model produces an output.">mechanistic interpretability</span> work on.</p>
         <p>I was interested in whether the model pays less attention to its original response when asked to reconsider. To measure this, I took the <span class="term" tabindex="0" data-def="Numbers that show how much the model reads from each earlier token when it processes the current token. For one head, they add up to 1.">attention weights</span> from the <span class="term" tabindex="0" data-def="The last token before the model writes its answer letter.">final answer position</span> and summed the weights assigned to tokens in the original assistant response, doing this separately for each <span class="term" tabindex="0" data-def="One small unit in a layer that moves information between tokens. Each layer has many heads, and each head can read from different tokens.">attention head</span>.</p>
         <p>In layers 24 through 36 of Gemma’s 42 layers, attention to the initial response dropped by a median of 40% under the look-again condition relative to the neutral condition. On questions where the model abandoned a correct answer, it dropped by 53%. On questions where it retained the correct answer, it dropped by 12%.</p>
@@ -501,7 +480,7 @@
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">04</span> Deciding whether to accept a revision<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Deciding whether to accept a revision</h2>
         <p>Suppose we let the model reconsider its answer but have some mechanism that decides whether to accept the new answer or keep the original one.</p>
         <p>I experimented with a few ways of doing this, including looking at the <span class="term" tabindex="0" data-def="The probability of the first answer minus the probability of the second most probable answer. A large margin means the model was confident.">probability margin</span> between the model’s initial answer and its runner-up, training probes on the <span class="term" tabindex="0" data-def="The main vector for each token. It goes through all the layers, and each layer reads from it and adds its output to it.">residual stream</span>, scoring both answers in a <span class="term" tabindex="0" data-def="A new conversation that does not contain the earlier messages.">fresh context</span>, and checking whether the revised answer agrees with <span class="term" tabindex="0" data-def="Responses to the same question that are generated in separate new conversations. They do not see the first answer.">independently sampled responses</span>.</p>
         <p>For comparison, I also calculated how much accuracy would improve if I had an <span class="term" tabindex="0" data-def="An imaginary perfect gate that knows the correct answer. It shows the best result that any gate could get.">oracle</span> that knew which revisions were beneficial.</p>
@@ -526,7 +505,7 @@
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">05</span> Intervening in the model<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Intervening in the model</h2>
         <p>Most of what I tried next stopped the model from changing its answer. Much less of it helped the model arrive at the correct answer.</p>
         <p>I experimented with two approaches: activation patching and directional steering.</p>
 
@@ -576,7 +555,7 @@
         <figure class="chart">
           <figcaption>fig 4 · the steering trade-off</figcaption>
           <div class="svg-scroll">
-            <svg viewBox="0 0 700 330" role="img" aria-label="Line chart. As steering strength goes from 0 to 2.0, the detrimental revision rate falls from 55.7% to 16.5%, and the beneficial revision rate falls from 38.8% to 28.8%.">
+            <svg viewBox="20 6 676 320" role="img" aria-label="Line chart. As steering strength goes from 0 to 2.0, the detrimental revision rate falls from 55.7% to 16.5%, and the beneficial revision rate falls from 38.8% to 28.8%.">
               <g class="grid">
                 <line x1="62" x2="570" y1="250" y2="250" class="base"/>
                 <line x1="62" x2="570" y1="211.7" y2="211.7"/>
@@ -618,7 +597,7 @@
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">06</span> Looped transformers<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Looped transformers</h2>
         <p>This was actually the original motivation for the project (and where the name Loop Again comes from).</p>
         <p>I’ve been interested in architectures that allow you to vary how much computation a model performs at inference time. In a looped transformer, a shared block of layers is applied repeatedly. You can increase the number of recurrent passes without increasing the number of model parameters.</p>
         <p>I was curious whether a model that performs more of these passes would be less susceptible to reconsideration prompts. In particular, could I generate the initial answer at one <span class="term" tabindex="0" data-def="The number of times that the shared block of layers is applied. More passes means more computation with the same parameters.">recurrence depth</span> and then give the model additional computation when asking it to reconsider?</p>
@@ -643,7 +622,7 @@
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">07</span> Correcting your own mistakes vs. someone else’s<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Correcting your own mistakes vs. someone else’s</h2>
         <p>Earlier in the project, I ran a separate experiment that I think raises an interesting question about how we evaluate self-correction.</p>
         <p>I generated scenarios with a known correct answer. In one condition, I constructed an incorrect assistant response, inserted it into the conversation history, and asked the model to reconsider. In the other, I let the model answer the question itself and asked it to reconsider when it got something wrong.</p>
         <div class="tbl-scroll">
@@ -668,7 +647,7 @@
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">08</span> Some thoughts<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Some thoughts</h2>
         <p>One of the things I enjoyed about this project was how frequently an experiment would invalidate the reason I’d designed it in the first place.</p>
         <p>I thought giving Gemma Qwen’s reasoning would make it less likely to abandon its answers. I thought the attention signal might help me distinguish useful revisions from bad ones. I thought I could use confidence to build a gate that improved accuracy. I also expected the looped models to exhibit enough detrimental revision for me to study how it changes with recurrence depth.</p>
         <p>None of those experiments worked out the way I’d hoped.</p>
@@ -682,8 +661,7 @@
     </main>
 
     <footer>
-      <div>© 2026 · shreyash ranjan</div>
-      <div class="ascii">[ end of file ]</div>
+      <div>© 2026 Shreyash Ranjan</div>
     </footer>
   </div>
 

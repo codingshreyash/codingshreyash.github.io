@@ -41,7 +41,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Google+Sans+Code:wght@400;500;700&display=swap" rel="stylesheet" />
 
 <style>
   :root{
@@ -53,7 +53,7 @@
     --muted:#5c5952;
     --rule:#1a1a1a;
     --hair:#cdc8bc;
-    --accent:#111111;
+    --accent:#1f5fd0;
     --pill-bg:rgba(17,17,17,0.07);
     --pill-fg:#111111;
     --pill-border:rgba(17,17,17,0.22);
@@ -61,13 +61,8 @@
     --live-bg:rgba(17,100,48,0.10);
     --live-border:rgba(17,100,48,0.30);
     --shadow:0 10px 26px rgba(17,17,17,0.08);
-    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --co-nvidia:#2e6900;
-    --co-coinbase:#0052ff;
-    --co-palantir:#434e5e;
-    --co-vanguard:#96151d;
-    --co-lockheed:#002f6c;
-    --co-pitt:#003594;
+    --sans:'Google Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono:'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --gh-0:#e4dfd3;
     --gh-1:#9be9a8;
     --gh-2:#40c463;
@@ -93,12 +88,6 @@
     --live-bg:rgba(74,222,128,0.12);
     --live-border:rgba(74,222,128,0.32);
     --shadow:0 14px 32px rgba(0,0,0,0.36);
-    --co-nvidia:#7ec400;
-    --co-coinbase:#5b96ff;
-    --co-palantir:#cbd5e0;
-    --co-vanguard:#ec7085;
-    --co-lockheed:#56a8eb;
-    --co-pitt:#ffb81c;
     --gh-0:#2d2d34;
     --gh-1:#0e4429;
     --gh-2:#006d32;
@@ -111,16 +100,12 @@
   html,body{
     margin:0;padding:0;
     background:var(--bg);color:var(--ink);
-    font-family:var(--mono);font-size:14px;line-height:1.55;
+    font-family:var(--sans);font-size:16px;line-height:1.6;
   }
   body{
     min-width:0;
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeLegibility;
-    background-image:linear-gradient(var(--hair) 1px, transparent 1px);
-    background-size:100% 28px;
-    background-position:0 -1px;
-    background-attachment:local;
   }
 
   /* accessibility focus & skip link */
@@ -147,7 +132,6 @@
   }
   @media (max-width:640px){
     .wrap{padding:0 20px 72px}
-    body{font-size:13px}
   }
 
   /* sticky top bar */
@@ -158,14 +142,11 @@
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     border-bottom:1px solid var(--rule);
     display:flex;justify-content:space-between;align-items:center;gap:16px;
-    font-size:12px;letter-spacing:0.02em;color:var(--ink-2);
+    font-size:14px;color:var(--ink-2);
   }
   .topbar-brand{
     display:inline-flex;align-items:center;gap:8px;min-width:0;
-  }
-  .topbar .dot{
-    display:inline-block;width:8px;height:8px;flex-shrink:0;
-    background:var(--accent);border-radius:50%;
+    font-weight:700;
   }
   .topbar a{
     color:var(--ink);text-decoration:none;
@@ -212,16 +193,16 @@
     .topbar-top-row{
       display:flex;justify-content:space-between;align-items:center;gap:10px;
     }
-    .topbar-brand{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .topbar-brand{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .topbar-right{width:100%;justify-content:space-between}
     .topbar nav{
-      width:100%;justify-content:space-between;gap:6px;font-size:11.5px;
+      width:100%;justify-content:space-between;gap:2px;font-size:12.5px;
     }
     .topbar nav a{
-      min-height:40px;display:inline-flex;align-items:center;padding:4px 4px;
+      min-height:40px;display:inline-flex;align-items:center;padding:4px 0;
     }
     .topbar .resume-btn{
-      min-height:36px;padding:4px 9px;font-size:11px;white-space:nowrap;
+      min-height:34px;padding:4px 8px;font-size:12px;white-space:nowrap;
     }
     .theme-toggle{width:40px;height:40px}
   }
@@ -241,46 +222,23 @@
   }
   .hero-header-mobile{display:contents}
   .hero h1{
-    font-family:var(--mono);font-weight:700;
-    font-size:clamp(32px, 5.2vw, 54px);
-    line-height:1.06;letter-spacing:-0.015em;
-    margin:0 0 18px;
-    min-height:calc(2 * 1.06em);
-  }
-  .hero h1 .cursor{
-    display:inline-block;width:.46em;height:.96em;background:var(--accent);
-    transform:translateY(.12em);margin-left:.08em;border-radius:1px;
-    animation:blink 1s steps(2) infinite;
-  }
-  .hero h1 .cursor.done{
-    animation:blink-settle 1s steps(2) 3 forwards;
-  }
-  @keyframes blink{50%{opacity:0}}
-  @keyframes blink-settle{
-    0%, 50%{opacity:1}
-    51%, 99%{opacity:0}
-    100%{opacity:0.45}
+    font-weight:700;
+    font-size:clamp(34px, 5.4vw, 54px);
+    line-height:1.06;letter-spacing:-0.025em;
+    margin:0 0 16px;
   }
   .hero .role{
     color:var(--ink-2);max-width:64ch;text-wrap:pretty;
-    font-size:14px;margin:0;line-height:1.65;
+    font-size:18px;margin:0;line-height:1.55;
   }
-  @media (min-width:641px){
-    .role-prev{white-space:nowrap}
-  }
-  .hero .meta{
-    margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 20px;
-    font-size:12px;color:var(--ink-2);
-  }
-  .hero .meta span::before{content:"// ";color:var(--muted)}
-
+  .hero .role strong{color:var(--ink);font-weight:500}
   /* hero CTAs */
   .hero-actions{
     margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
   }
   .btn{
     display:inline-flex;align-items:center;gap:7px;
-    font-family:var(--mono);font-size:12px;font-weight:500;
+    font-family:var(--sans);font-size:14px;font-weight:500;
     padding:8px 14px;border-radius:5px;min-height:38px;
     text-decoration:none;cursor:pointer;
     border:1px solid var(--rule);background:var(--bg-2);color:var(--ink);
@@ -337,7 +295,7 @@
     .photo-wrap{width:96px;height:118px;padding:4px}
     .photo-wrap-desktop{display:none}
     .hero-actions{gap:8px}
-    .btn{min-height:40px;padding:8px 12px;font-size:11.5px}
+    .btn{min-height:40px;padding:8px 12px;font-size:13.5px}
   }
   @media (min-width:641px){
     .hero-top-split{display:block}
@@ -345,51 +303,26 @@
   }
 
   /* sections */
-  section{padding:44px 0;border-bottom:1px dashed var(--hair)}
+  section{padding:44px 0;border-bottom:1px solid var(--hair)}
   section:last-of-type{border-bottom:none}
   .h2{
-    display:flex;align-items:baseline;gap:14px;
-    font-size:14px;letter-spacing:0.12em;text-transform:uppercase;
-    color:var(--ink);margin:0 0 26px;font-weight:700;
+    font-size:22px;line-height:1.25;letter-spacing:-0.01em;
+    color:var(--ink);margin:0 0 20px;font-weight:700;text-wrap:balance;
   }
-  .h2::before{content:"§";color:var(--accent);font-weight:700}
-  .h2 .num{color:var(--accent);font-weight:700}
-  .h2 .rule{flex:1;height:1px;background:var(--hair)}
 
-  /* light mode notebook touches (refined, seamless) */
-  :root:not([data-theme="dark"]) .h2 .rule{
-    height:8px;background:none;align-self:center;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M0,4 C75,1.5 150,6.5 225,4 C300,1.5 375,6.5 450,4 C525,1.5 565,5.5 600,4' stroke='%23c4bfb2' stroke-width='1.1' fill='none' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;background-size:100% 8px;
+  .link{
+    color:var(--ink);text-decoration:underline;text-decoration-color:var(--muted);
+    text-decoration-thickness:1px;text-underline-offset:3px;
+    transition:color .15s ease, text-decoration-color .15s ease;
   }
-  :root:not([data-theme="dark"]) footer{position:relative}
-  :root:not([data-theme="dark"]) footer::before{
-    content:'p. 1';
-    position:absolute;left:50%;transform:translateX(-50%);
-    font-size:11px;color:var(--muted);font-style:italic;
-  }
+  .link:hover{color:var(--accent);text-decoration-color:var(--accent)}
 
   /* about */
   .about p{
-    font-size:15px;line-height:1.8;color:var(--ink);
-    max-width:64ch;margin:0 0 20px;text-wrap:pretty;
+    font-size:17px;line-height:1.7;color:var(--ink);
+    max-width:68ch;margin:0 0 18px;text-wrap:pretty;
   }
   .about p:last-child{margin-bottom:0}
-  .about .accent{
-    background:var(--pill-bg);
-    color:var(--pill-fg);
-    border:1px solid var(--pill-border);
-    padding:1px 6px;border-radius:4px;font-weight:500;
-    box-decoration-break:clone;-webkit-box-decoration-break:clone;
-  }
-  .about .accent.nowrap{white-space:nowrap}
-  .about .link{
-    color:var(--ink);text-decoration:none;
-    border-bottom:1px solid var(--muted);
-    transition:background .15s ease, color .15s ease, border-color .15s ease;
-  }
-  .about .link:hover{background:var(--ink);color:var(--bg);border-bottom-color:var(--ink)}
-
   /* experience */
   .xp{
     display:flex;flex-direction:column;gap:0;
@@ -403,11 +336,11 @@
     transition:background .15s ease, border-left-color .15s ease;
   }
   .row:first-child{border-top:none}
-  .row:hover{background:var(--bg-2);border-left-color:var(--row-accent, var(--accent))}
-  .row .when{font-size:12px;color:var(--muted);white-space:nowrap;letter-spacing:0.01em;font-variant-numeric:tabular-nums}
-  .row .what{font-size:14px;min-width:0}
+  .row:hover{background:var(--bg-2);border-left-color:var(--accent)}
+  .row .when{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .row .what{font-size:16px;min-width:0}
   .row .what .co{font-weight:700}
-  .row .what .title{color:var(--ink-2);display:block;margin-top:3px;font-size:13px}
+  .row .what .title{color:var(--ink-2);display:block;margin-top:3px;font-size:15px}
   .row .what .title .job-title{font-weight:700;color:var(--ink)}
   .role-chain{
     position:relative;
@@ -419,14 +352,14 @@
   }
   .role-step{
     position:relative;
-    font-size:13px;
+    font-size:15px;
     color:var(--ink-2);
   }
   .role-step::before{
     content:"";
     position:absolute;
     left:-18px;
-    top:5px;
+    top:8px;
     width:9px;
     height:9px;
     box-sizing:border-box;
@@ -439,29 +372,29 @@
     content:"";
     position:absolute;
     left:-14.5px;
-    top:14px;
-    bottom:-17px;
+    top:17px;
+    bottom:-20px;
     width:2px;
     background:var(--rule);
   }
   .role-step.is-incoming::before{
     background:var(--bg);
-    border-color:var(--co-nvidia);
+    border-color:var(--accent);
   }
   .role-step .job-title{font-weight:700;color:var(--ink)}
   .role-step .step-when{
     display:block;
-    font-size:11.5px;
+    font-family:var(--mono);font-size:12px;
     color:var(--muted);
     margin-top:1px;
     font-variant-numeric:tabular-nums;
   }
-  .row .where{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+  .row .where{font-size:14px;color:var(--muted);text-align:right;white-space:nowrap}
 
   .edu-bar{
     margin-top:18px;padding:12px 14px;
     border:1px solid var(--hair);border-radius:6px;background:var(--bg-2);
-    font-size:12.5px;color:var(--ink-2);
+    font-size:15px;color:var(--ink-2);
     display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
   }
   .edu-bar strong{color:var(--ink)}
@@ -476,39 +409,6 @@
   }
 
   /* projects */
-  .proj-note{
-    font-size:13px;color:var(--ink-2);max-width:64ch;text-wrap:pretty;
-    margin:0 0 22px;
-  }
-
-  /* featured live app card (/split) */
-  .featured-app{
-    display:flex;flex-direction:column;gap:8px;
-    padding:20px 22px;margin-bottom:14px;
-    border:1px solid var(--hair);border-radius:4px;
-    background:var(--bg-2);
-    text-decoration:none;color:var(--ink);
-    transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease;
-  }
-  .featured-app:hover{
-    border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow);
-  }
-  .featured-app:hover .featured-arrow{color:var(--accent);transform:translate(2px,-2px)}
-  .featured-head{
-    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
-  }
-  .featured-title{font-weight:700;font-size:15px;color:var(--ink)}
-  .featured-sub{font-weight:400;font-size:13px;color:var(--muted)}
-  .featured-arrow{
-    font-size:13px;color:var(--muted);white-space:nowrap;
-    transition:transform .15s ease, color .15s ease;
-  }
-  .featured-desc{font-size:12.5px;color:var(--ink-2);line-height:1.55;margin:0;max-width:62ch}
-  @media (max-width:640px){
-    .featured-app{padding:18px}
-  }
-
-  /* 2x2 project cards */
   .proj-grid{
     display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
     margin-bottom:16px;
@@ -518,43 +418,34 @@
     background:var(--bg);padding:18px 20px;border-radius:6px;
     border:1px solid var(--hair);
     display:flex;flex-direction:column;gap:8px;min-height:132px;
-    text-decoration:none;color:inherit;
+    position:relative;
     transition:background .15s ease, border-color .15s ease, transform .15s ease;
   }
-  a.proj:hover{
+  .proj:hover{
     background:var(--bg-2);border-color:var(--accent);transform:translateY(-2px);
   }
   .proj-head{
     display:flex;justify-content:space-between;align-items:center;gap:8px;
   }
-  .proj .pname{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px;color:var(--ink)}
+  .proj .pname{font-weight:700;font-size:16px;color:var(--ink)}
+  .proj .pname a{color:inherit;text-decoration:none}
+  .proj .pname a::after{content:"";position:absolute;inset:0;border-radius:6px}
+  .proj .pmore{position:relative;z-index:1;align-self:flex-start;font-size:14px}
   .proj .parrow{
     font-size:13px;color:var(--muted);
     transition:color .15s ease, transform .15s ease;
   }
-  a.proj:hover .parrow{color:var(--accent);transform:translate(2px,-2px)}
-  .proj .pdesc{font-size:12.5px;color:var(--ink-2);line-height:1.55;margin:0}
+  .proj:hover .parrow{color:var(--accent);transform:translate(2px,-2px)}
+  .proj .pdesc{font-size:14.5px;color:var(--ink-2);line-height:1.5;margin:0}
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
   .tag{
-    font-size:10.5px;color:var(--muted);letter-spacing:0.03em;
+    font-family:var(--mono);font-size:11px;color:var(--muted);
     border:1px solid var(--hair);background:var(--bg-2);
     padding:2px 7px;border-radius:4px;
   }
-  a.proj:hover .tag{background:var(--bg)}
+  .proj:hover .tag{background:var(--bg)}
 
-  .gh-card{
-    border:1px solid var(--rule);border-radius:6px;background:var(--bg-2);
-    padding:16px 20px;
-    display:flex;justify-content:space-between;align-items:center;gap:16px;
-    text-decoration:none;color:var(--ink);
-    transition:background .15s ease, border-color .15s ease, color .15s ease;
-  }
-  .gh-card:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-  .gh-card:hover .gh-arrow{transform:translateX(4px);color:var(--bg)}
-  .gh-card .gh-handle{font-weight:700;font-size:14px}
-  .gh-card .gh-sub{font-size:12px;color:var(--muted);margin-top:2px}
-  .gh-card:hover .gh-sub{color:var(--bg-2)}
-  .gh-arrow{font-size:18px;color:var(--accent);transition:transform .15s ease, color .15s ease}
+  .gh-more{margin:4px 0 18px;font-size:15px}
 
   .gh-contrib{
     margin-top:12px;
@@ -570,7 +461,7 @@
     flex-wrap:wrap;
     gap:8px;
     margin-bottom:10px;
-    font-size:11.5px;
+    font-family:var(--mono);font-size:11.5px;
     color:var(--muted);
   }
   .gh-contrib-total{font-variant-numeric:tabular-nums;color:var(--ink-2)}
@@ -582,7 +473,7 @@
     grid-auto-flow:column;
     grid-auto-columns:11px;
     gap:3px;
-    font-size:10px;
+    font-family:var(--mono);font-size:10px;
     color:var(--muted);
     margin-bottom:4px;
     height:13px;
@@ -611,23 +502,7 @@
   .gh-status{font-size:12px;color:var(--muted)}
 
   /* contact */
-  .contact-grid{
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
-  }
-    @media (max-width:820px){.contact-grid{grid-template-columns:1fr}}
-  .contact-card{
-    background:var(--bg);padding:18px 20px;border-radius:6px;
-    border:1px solid var(--rule);
-    text-decoration:none;color:var(--ink);
-    display:flex;flex-direction:column;gap:4px;
-    transition:background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
-  }
-  .contact-card:hover{
-    background:var(--ink);color:var(--bg);border-color:var(--ink);transform:translateY(-2px);
-  }
-  .contact-card .label{font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted)}
-  .contact-card:hover .label{color:var(--bg-2)}
-  .contact-card .val{font-size:13.5px;font-weight:500;word-break:break-word}
+  .contact-line{margin:0;font-size:17px;display:flex;flex-wrap:wrap;gap:8px 24px}
 
   /* writing */
   .posts{display:flex;flex-direction:column}
@@ -640,10 +515,10 @@
   }
   .post-row:first-child{border-top:none}
   .post-row:hover{background:var(--bg-2);border-left-color:var(--accent)}
-  .post-row .when{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-  .post-row .post-title{font-size:14px;font-weight:700;display:block}
-  .post-row .post-sub{font-size:13px;color:var(--ink-2);display:block;margin-top:3px;text-wrap:pretty}
-  .post-row .read{font-size:12px;color:var(--muted);white-space:nowrap}
+  .post-row .when{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .post-row .post-title{font-size:16px;font-weight:700;display:block}
+  .post-row .post-sub{font-size:15px;color:var(--ink-2);display:block;margin-top:3px;text-wrap:pretty}
+  .post-row .read{font-size:14px;color:var(--muted);white-space:nowrap}
   .post-row:hover .read{color:var(--accent)}
   @media (max-width:640px){
     .post-row{grid-template-columns:1fr;gap:4px;padding:16px 10px}
@@ -654,28 +529,8 @@
     margin-top:56px;padding-top:18px;
     border-top:1px solid var(--rule);
     display:flex;justify-content:space-between;align-items:center;gap:12px;
-    font-size:11.5px;color:var(--muted);letter-spacing:0.04em;
+    font-size:13px;color:var(--muted);
   }
-  footer .ascii{white-space:pre;color:var(--muted);font-size:11px;line-height:1.2}
-  @media (max-width:480px){
-    :root:not([data-theme="dark"]) footer::before{display:none}
-  }
-
-  /* Company-specific brand colors */
-  .co-nvidia{color:var(--co-nvidia);font-weight:500;text-decoration:none}
-  .co-coinbase{color:var(--co-coinbase);font-weight:500;text-decoration:none}
-  .co-palantir{color:var(--co-palantir);font-weight:500;text-decoration:none}
-  .co-vanguard{color:var(--co-vanguard);font-weight:500;text-decoration:none}
-  .co-lockheed{color:var(--co-lockheed);font-weight:500;text-decoration:none}
-  .co-pitt{color:var(--co-pitt);font-weight:500;text-decoration:none}
-
-  a.co-nvidia,a.co-coinbase,a.co-palantir,a.co-vanguard,a.co-lockheed,a.co-pitt{
-    transition:opacity .15s ease;
-  }
-  a.co-nvidia:hover,a.co-coinbase:hover,a.co-palantir:hover,a.co-vanguard:hover,a.co-lockheed:hover,a.co-pitt:hover{
-    opacity:0.78;text-decoration:underline;text-underline-offset:3px;
-  }
-
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{
@@ -736,19 +591,18 @@
     <header class="topbar">
       <div class="topbar-top-row">
         <div class="topbar-brand">
-          <span class="dot" aria-hidden="true"></span>
-          <a href="mailto:shreyashran@gmail.com">shreyashran@gmail.com</a>
+          <a href="./">Shreyash Ranjan</a>
         </div>
         <button type="button" class="theme-toggle theme-toggle-mobile" data-theme-toggle aria-label="Switch to light mode">☀</button>
       </div>
       <div class="topbar-right">
         <nav aria-label="Primary">
-          <a href="#about">about</a>
-          <a href="#experience">experience</a>
-          <a href="#projects">projects</a>
-          <a href="#writing">writing</a>
-          <a href="#contact">contact</a>
-          <a class="resume-btn" href="https://drive.google.com/file/d/1yglyXseCN6u0ebIXAHse7Hni5fyDbGcN/view?usp=sharing" target="_blank" rel="noopener">resume <span aria-hidden="true">↗</span></a>
+          <a href="#about">About</a>
+          <a href="#experience">Experience</a>
+          <a href="#writing">Writing</a>
+          <a href="#projects">Projects</a>
+          <a href="#contact">Contact</a>
+          <a class="resume-btn" href="https://drive.google.com/file/d/1yglyXseCN6u0ebIXAHse7Hni5fyDbGcN/view?usp=sharing" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
         </nav>
         <button type="button" class="theme-toggle theme-toggle-desktop" data-theme-toggle aria-label="Switch to light mode">☀</button>
       </div>
@@ -759,7 +613,7 @@
       <section class="hero">
         <div>
           <div class="hero-top-split">
-            <h1><span id="typewriter-text">Shreyash<br />Ranjan</span><span class="cursor" id="hero-cursor" aria-hidden="true"></span></h1>
+            <h1>Shreyash Ranjan</h1>
             <div class="photo-wrap photo-wrap-mobile">
               <picture>
                 <source srcset="assets/images/headshot.webp" type="image/webp" />
@@ -769,14 +623,11 @@
           </div>
 
           <p class="role">
-            Applied Security Researcher @ <a href="https://www.nvidia.com" target="_blank" rel="noopener" class="co-nvidia">NVIDIA</a><br />
-            <span class="role-prev">Previously: <a href="https://www.coinbase.com" target="_blank" rel="noopener" class="co-coinbase">Coinbase</a>, <a href="https://www.palantir.com" target="_blank" rel="noopener" class="co-palantir">Palantir</a>, <a href="https://www.vanguard.com" target="_blank" rel="noopener" class="co-vanguard">Vanguard</a>, <a href="https://www.lockheedmartin.com" target="_blank" rel="noopener" class="co-lockheed">Lockheed Martin</a></span>
+            <strong>Incoming Applied Security Researcher at NVIDIA</strong><br />
+            Previously Coinbase, Palantir, Vanguard and Lockheed Martin
           </p>
 
           <div class="hero-actions">
-            <a class="btn btn-primary" href="https://drive.google.com/file/d/1yglyXseCN6u0ebIXAHse7Hni5fyDbGcN/view?usp=sharing" target="_blank" rel="noopener">
-              Resume <span aria-hidden="true">↗</span>
-            </a>
             <button type="button" class="btn" id="copy-email-btn" data-email="shreyashran@gmail.com">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
@@ -816,37 +667,30 @@
 
       <!-- ABOUT -->
       <section id="about" class="about">
-        <h2 class="h2"><span class="num">01</span> about<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">About</h2>
         <p>
-          I started writing software professionally at <span class="accent nowrap">16</span> — my first
-          internship was at <a class="link" href="https://www.lockheedmartin.com" target="_blank" rel="noopener">Lockheed Martin</a>,
+          I started writing software professionally at 16. My first internship was at Lockheed Martin,
           where I ended up being the youngest intern they'd ever hired. Since then I've worked
-          across security, fraud, and AI infrastructure at <a class="link" href="https://www.vanguard.com" target="_blank" rel="noopener">Vanguard</a>,
-          <a class="link" href="https://www.palantir.com" target="_blank" rel="noopener">Palantir</a>,
-          <a class="link" href="https://www.coinbase.com" target="_blank" rel="noopener">Coinbase</a>, and
-          <a class="link" href="https://www.nvidia.com" target="_blank" rel="noopener">NVIDIA</a>.
+          across security, fraud, and AI infrastructure.
         </p>
         <p>
-          I graduated from Pitt with a BS in CS and work as an <span class="accent nowrap">Applied Security Researcher</span> at <a class="link" href="https://www.nvidia.com" target="_blank" rel="noopener">NVIDIA</a>.
-          Outside of work I play pickleball, cook, go for hikes, love trying new coffee, and build cool projects.
+          I graduated from Pitt with a BS in CS. Outside of work I play pickleball, cook, go for hikes,
+          love trying new coffee, and build cool projects.
         </p>
         <p>
-          Currently interested in <span class="accent nowrap">mechanistic interpretability</span>,
-          <span class="accent nowrap">formal verification</span>,
-          <span class="accent nowrap">LLM sycophancy &amp; robustness</span>,
-          <span class="accent nowrap">AI security</span>, and
-          <span class="accent nowrap">autonomous research agents</span>.
+          Currently interested in mechanistic interpretability, formal verification,
+          LLM sycophancy &amp; robustness, AI security, and autonomous research agents.
         </p>
       </section>
 
       <!-- EXPERIENCE -->
       <section id="experience">
-        <h2 class="h2"><span class="num">02</span> experience<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Experience</h2>
         <div class="xp">
-          <div class="row" style="--row-accent:var(--co-nvidia)">
+          <div class="row">
             <div class="when">2026 —</div>
             <div class="what">
-              <a href="https://www.nvidia.com" target="_blank" rel="noopener" class="co co-nvidia">NVIDIA</a>
+              <a href="https://www.nvidia.com" target="_blank" rel="noopener" class="co link">NVIDIA</a>
               <div class="role-chain">
                 <div class="role-step is-incoming">
                   <span class="job-title">Applied Security Researcher</span>
@@ -861,37 +705,37 @@
             <div class="where">Santa Clara, CA</div>
           </div>
 
-          <div class="row" style="--row-accent:var(--co-coinbase)">
+          <div class="row">
             <div class="when">May 2025 — May 2026</div>
             <div class="what">
-              <a href="https://www.coinbase.com" target="_blank" rel="noopener" class="co co-coinbase">Coinbase</a>
+              <a href="https://www.coinbase.com" target="_blank" rel="noopener" class="co link">Coinbase</a>
               <span class="title"><span class="job-title">Software Engineer Intern</span> · Infra / IAM</span>
             </div>
             <div class="where">New York, NY</div>
           </div>
 
-          <div class="row" style="--row-accent:var(--co-palantir)">
+          <div class="row">
             <div class="when">Nov 2024 — Jan 2025</div>
             <div class="what">
-              <a href="https://www.palantir.com" target="_blank" rel="noopener" class="co co-palantir">Palantir</a>
+              <a href="https://www.palantir.com" target="_blank" rel="noopener" class="co link">Palantir</a>
               <span class="title"><span class="job-title">Fellowship</span> · AI Platform (AIP)</span>
             </div>
             <div class="where">Remote</div>
           </div>
 
-          <div class="row" style="--row-accent:var(--co-vanguard)">
+          <div class="row">
             <div class="when">May 2024 — Aug 2024</div>
             <div class="what">
-              <a href="https://www.vanguard.com" target="_blank" rel="noopener" class="co co-vanguard">Vanguard</a>
+              <a href="https://www.vanguard.com" target="_blank" rel="noopener" class="co link">Vanguard</a>
               <span class="title"><span class="job-title">Software Engineer Intern</span> · Fraud Engineering</span>
             </div>
             <div class="where">Malvern, PA</div>
           </div>
 
-          <div class="row" style="--row-accent:var(--co-lockheed)">
+          <div class="row">
             <div class="when">Jun 2021 — Aug 2023</div>
             <div class="what">
-              <a href="https://www.lockheedmartin.com" target="_blank" rel="noopener" class="co co-lockheed">Lockheed Martin</a>
+              <a href="https://www.lockheedmartin.com" target="_blank" rel="noopener" class="co link">Lockheed Martin</a>
               <span class="title"><span class="job-title">Software Engineer Intern</span> · Cyber / Cloud</span>
             </div>
             <div class="where">King of Prussia, PA</div>
@@ -900,77 +744,55 @@
 
         <div class="edu-bar">
           <div>
-            <span aria-hidden="true">↳ </span>
-            <a href="https://www.pitt.edu" target="_blank" rel="noopener" class="co-pitt">University of Pittsburgh</a> · <strong>BS: Computer Science</strong> · Concentration in Mathematics
+            <a href="https://www.pitt.edu" target="_blank" rel="noopener" class="link">University of Pittsburgh</a> · <strong>BS: Computer Science</strong> · Concentration in Mathematics
           </div>
+        </div>
+      </section>
+
+      <!-- WRITING -->
+      <section id="writing">
+        <h2 class="h2">Writing</h2>
+        <div class="posts">
+          <a class="post-row" href="writing/loop-again/">
+            <span class="when">Dec 2026</span>
+            <span>
+              <span class="post-title">Loop Again</span>
+              <span class="post-sub">Experiments in how language models reconsider their answers.</span>
+            </span>
+            <span class="read">read <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="post-row" href="writing/building-micronit/">
+            <span class="when">Dec 2026</span>
+            <span>
+              <span class="post-title">Building Micronit</span>
+              <span class="post-sub">Experiments in automated code review using free inference APIs.</span>
+            </span>
+            <span class="read">read <span aria-hidden="true">→</span></span>
+          </a>
         </div>
       </section>
 
       <!-- PROJECTS -->
       <section id="projects">
-        <h2 class="h2"><span class="num">03</span> projects<span class="rule" aria-hidden="true"></span></h2>
-
-        <p class="proj-note">
-          I build a lot — a live tool running right on this site plus a few highlights pinned from GitHub.
-        </p>
-
-        <a class="featured-app" href="slope/">
-          <div class="featured-head">
-            <div class="featured-title">/slope <span class="featured-sub">· Personal Finance Dashboard</span></div>
-            <span class="featured-arrow" aria-hidden="true">shreyashranjan.com/slope ↗</span>
-          </div>
-          <p class="featured-desc">
-            Self-hosted personal finance dashboard for one user. Tracks net worth, portfolio TWR/XIRR, cash flow, and swipe triage in Postgres.
-          </p>
-          <div class="tags" style="padding-top:4px">
-            <span class="tag">Self-Hosted</span>
-            <span class="tag">Plaid</span>
-            <span class="tag">Passkeys</span>
-          </div>
-        </a>
-
-        <a class="featured-app" href="split/">
-          <div class="featured-head">
-            <div class="featured-title">/split <span class="featured-sub">· AI Receipt Splitter</span></div>
-            <span class="featured-arrow" aria-hidden="true">shreyashranjan.com/split ↗</span>
-          </div>
-          <p class="featured-desc">
-            Snap or upload any receipt, assign line items across friends, and split tax, fees, and tip cleanly in the browser.
-          </p>
-          <div class="tags" style="padding-top:4px">
-            <span class="tag">Receipt Scanning</span>
-            <span class="tag">Web App</span>
-          </div>
-        </a>
+        <h2 class="h2">Projects</h2>
 
         <div class="proj-grid">
-          <a class="proj" href="https://github.com/codingshreyash/bastion" target="_blank" rel="noopener">
+          <div class="proj">
             <div class="proj-head">
-              <div class="pname">Bastion</div>
+              <div class="pname"><a href="https://github.com/codingshreyash/Loop-Again" target="_blank" rel="noopener">Loop Again</a></div>
               <span class="parrow" aria-hidden="true">↗</span>
             </div>
-            <p class="pdesc">Portfolio intelligence system with lot-level tracking, volatility-adjusted stops, and automated ETF overlap and fee-drag analysis.</p>
+            <p class="pdesc">Behavioral and mechanistic analysis of answer revision: why asking a language model to take another look makes it abandon correct answers.</p>
             <div class="tags">
-              <span class="tag">Portfolio Analytics</span>
-              <span class="tag">Fintech</span>
+              <span class="tag">LLM Eval</span>
+              <span class="tag">Mech Interp</span>
             </div>
-          </a>
+            <a class="pmore link" href="writing/loop-again/">Read the write-up <span aria-hidden="true">→</span></a>
+          </div>
 
-          <a class="proj" href="https://github.com/codingshreyash/Classhi" target="_blank" rel="noopener">
+          <div class="proj">
             <div class="proj-head">
-              <div class="pname">Classhi</div>
-              <span class="parrow" aria-hidden="true">↗</span>
-            </div>
-            <p class="pdesc">Kalshi-style prediction markets built for university computer science lectures and real-time class participation.</p>
-            <div class="tags">
-              <span class="tag">Prediction Markets</span>
-              <span class="tag">Web App</span>
-            </div>
-          </a>
-
-          <a class="proj" href="https://github.com/codingshreyash/are-you-sure-about-that" target="_blank" rel="noopener">
-            <div class="proj-head">
-              <div class="pname">Are You Sure About That?</div>
+              <div class="pname"><a href="https://github.com/codingshreyash/are-you-sure-about-that" target="_blank" rel="noopener">Are You Sure About That?</a></div>
               <span class="parrow" aria-hidden="true">↗</span>
             </div>
             <p class="pdesc">Benchmarking when LLMs flip answers under user pressure, sycophancy prompts, new evidence, and "are you sure?" follow-ups.</p>
@@ -978,11 +800,11 @@
               <span class="tag">LLM Eval</span>
               <span class="tag">Sycophancy</span>
             </div>
-          </a>
+          </div>
 
-          <a class="proj" href="https://github.com/codingshreyash/audio-mechinterp" target="_blank" rel="noopener">
+          <div class="proj">
             <div class="proj-head">
-              <div class="pname">Audio MechInterp</div>
+              <div class="pname"><a href="https://github.com/codingshreyash/audio-mechinterp" target="_blank" rel="noopener">Audio MechInterp</a></div>
               <span class="parrow" aria-hidden="true">↗</span>
             </div>
             <p class="pdesc">Mechanistic interpretability and causal Jacobian-lens interventions tracing information flow in open audio-language models.</p>
@@ -990,16 +812,72 @@
               <span class="tag">Mech Interp</span>
               <span class="tag">Audio LLMs</span>
             </div>
-          </a>
+          </div>
+
+          <div class="proj">
+            <div class="proj-head">
+              <div class="pname"><a href="https://github.com/pittcsc/micronit" target="_blank" rel="noopener">Micronit</a></div>
+              <span class="parrow" aria-hidden="true">↗</span>
+            </div>
+            <p class="pdesc">Open-source AI code reviewer that runs in GitHub Actions using free inference APIs.</p>
+            <div class="tags">
+              <span class="tag">Code Review</span>
+              <span class="tag">GitHub Actions</span>
+            </div>
+            <a class="pmore link" href="writing/building-micronit/">Read the write-up <span aria-hidden="true">→</span></a>
+          </div>
+
+          <div class="proj">
+            <div class="proj-head">
+              <div class="pname"><a href="slope/">Slope</a></div>
+              <span class="parrow" aria-hidden="true">→</span>
+            </div>
+            <p class="pdesc">Self-hosted personal finance dashboard for one user. Tracks net worth, portfolio TWR/XIRR, cash flow, and swipe triage in Postgres.</p>
+            <div class="tags">
+              <span class="tag">Self-Hosted</span>
+              <span class="tag">Plaid</span>
+              <span class="tag">Passkeys</span>
+            </div>
+          </div>
+
+          <div class="proj">
+            <div class="proj-head">
+              <div class="pname"><a href="split/">Split</a></div>
+              <span class="parrow" aria-hidden="true">→</span>
+            </div>
+            <p class="pdesc">Snap or upload any receipt, assign line items across friends, and split tax, fees, and tip cleanly in the browser.</p>
+            <div class="tags">
+              <span class="tag">Receipt Scanning</span>
+              <span class="tag">Web App</span>
+            </div>
+          </div>
+
+          <div class="proj">
+            <div class="proj-head">
+              <div class="pname"><a href="https://github.com/codingshreyash/bastion" target="_blank" rel="noopener">Bastion</a></div>
+              <span class="parrow" aria-hidden="true">↗</span>
+            </div>
+            <p class="pdesc">Portfolio intelligence system with lot-level tracking, volatility-adjusted stops, and automated ETF overlap and fee-drag analysis.</p>
+            <div class="tags">
+              <span class="tag">Portfolio Analytics</span>
+              <span class="tag">Fintech</span>
+            </div>
+          </div>
+
+          <div class="proj">
+            <div class="proj-head">
+              <div class="pname"><a href="https://github.com/codingshreyash/Classhi" target="_blank" rel="noopener">Classhi</a></div>
+              <span class="parrow" aria-hidden="true">↗</span>
+            </div>
+            <p class="pdesc">Kalshi-style prediction markets built for university computer science lectures and real-time class participation.</p>
+            <div class="tags">
+              <span class="tag">Prediction Markets</span>
+              <span class="tag">Web App</span>
+            </div>
+          </div>
         </div>
 
-        <a class="gh-card" href="https://github.com/codingshreyash" target="_blank" rel="noopener">
-          <div>
-            <div class="gh-handle">github.com/codingshreyash</div>
-            <div class="gh-sub">complete archive · personal projects, hackathon wins, experiments</div>
-          </div>
-          <div class="gh-arrow" aria-hidden="true">→</div>
-        </a>
+        <p class="gh-more"><a class="link" href="https://github.com/codingshreyash" target="_blank" rel="noopener">More on GitHub <span aria-hidden="true">↗</span></a></p>
 
         <div class="gh-contrib" id="gh-contrib" aria-label="GitHub contribution activity">
           <div class="gh-contrib-head">
@@ -1021,56 +899,21 @@
         </div>
       </section>
 
-      <!-- WRITING -->
-      <section id="writing">
-        <h2 class="h2"><span class="num">04</span> writing<span class="rule" aria-hidden="true"></span></h2>
-        <p class="proj-note">
-          Notes on things I'm building.
-        </p>
-        <div class="posts">
-          <a class="post-row" href="writing/loop-again/">
-            <span class="when">Dec 2026</span>
-            <span>
-              <span class="post-title">Loop Again</span>
-              <span class="post-sub">Experiments in how language models reconsider their answers.</span>
-            </span>
-            <span class="read">read <span aria-hidden="true">→</span></span>
-          </a>
-          <a class="post-row" href="writing/building-micronit/">
-            <span class="when">Dec 2026</span>
-            <span>
-              <span class="post-title">Building Micronit</span>
-              <span class="post-sub">Experiments in automated code review using free inference APIs.</span>
-            </span>
-            <span class="read">read <span aria-hidden="true">→</span></span>
-          </a>
-        </div>
-      </section>
-
       <!-- CONTACT -->
       <section id="contact">
-        <h2 class="h2"><span class="num">05</span> contact<span class="rule" aria-hidden="true"></span></h2>
-        <div class="contact-grid">
-          <a class="contact-card" href="https://www.linkedin.com/in/shreyash-ranjan/" target="_blank" rel="noopener">
-            <span class="label">LinkedIn</span>
-            <span class="val">/in/shreyash-ranjan</span>
-          </a>
-          <a class="contact-card" href="https://github.com/codingshreyash" target="_blank" rel="noopener">
-            <span class="label">GitHub</span>
-            <span class="val">/codingshreyash</span>
-          </a>
-          <a class="contact-card" href="mailto:shreyashran@gmail.com">
-            <span class="label">Email</span>
-            <span class="val">shreyashran@gmail.com</span>
-          </a>
-        </div>
+        <h2 class="h2">Contact</h2>
+        <p class="contact-line">
+          <a class="link" href="mailto:shreyashran@gmail.com">shreyashran@gmail.com</a>
+          <a class="link" href="https://www.linkedin.com/in/shreyash-ranjan/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="link" href="https://github.com/codingshreyash" target="_blank" rel="noopener">GitHub</a>
+          <a class="link" href="https://x.com/shreyashran" target="_blank" rel="noopener">X</a>
+        </p>
       </section>
     </main>
 
     <!-- FOOTER -->
     <footer>
-      <div>© 2026 · shreyash ranjan</div>
-      <div class="ascii">[ end of file ]</div>
+      <div>© 2026 Shreyash Ranjan</div>
     </footer>
   </div>
 
@@ -1091,40 +934,6 @@
       }
     });
   });
-
-  // Fast, accessible typewriter effect (static HTML already holds full text for SEO/no-JS)
-  function initTypeWriter() {
-    var element = document.getElementById('typewriter-text');
-    var cursor = document.getElementById('hero-cursor');
-    if (!element) return;
-
-    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) {
-      if (cursor) cursor.classList.add('done');
-      return;
-    }
-
-    var text = 'Shreyash\nRanjan';
-    var i = 0;
-    element.textContent = '';
-
-    function step() {
-      if (i < text.length) {
-        var ch = text.charAt(i);
-        if (ch === '\n') {
-          element.appendChild(document.createElement('br'));
-        } else {
-          element.appendChild(document.createTextNode(ch));
-        }
-        i++;
-        setTimeout(step, 70);
-      } else if (cursor) {
-        cursor.classList.add('done');
-      }
-    }
-
-    step();
-  }
 
   // Theme toggle (synced across desktop & mobile header buttons)
   function initTheme() {
@@ -1298,7 +1107,6 @@
 
   document.addEventListener('DOMContentLoaded', function() {
     initTheme();
-    initTypeWriter();
     initCopyEmail();
     initGithubContrib();
   });
