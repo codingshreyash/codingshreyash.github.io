@@ -34,17 +34,18 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Google+Sans+Code:wght@400;500;700&display=swap" rel="stylesheet" />
 
 <style>
   :root{
     --bg:#f4f1ec;--bg-2:#eae5dc;--topbar-bg:rgba(244,241,236,0.88);
     --ink:#111111;--ink-2:#353532;--muted:#5c5952;
-    --rule:#1a1a1a;--hair:#cdc8bc;--accent:#111111;
+    --rule:#1a1a1a;--hair:#cdc8bc;--accent:#1f5fd0;
     --pill-bg:rgba(17,17,17,0.07);--pill-fg:#111111;--pill-border:rgba(17,17,17,0.22);
-    --mark:rgba(255,214,10,0.45);
-    --bar:#111111;--bar-dim:#b9b3a6;
-    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --mark:rgba(31,95,208,0.16);
+    --bar:#1f5fd0;--bar-dim:#b9b3a6;
+    --sans:'Google Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono:'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   [data-theme="dark"]{
     --bg:#1a1a1d;--bg-2:#25252a;--topbar-bg:rgba(26,26,29,0.86);
@@ -57,12 +58,10 @@
   *{box-sizing:border-box}
   html,body{
     margin:0;padding:0;background:var(--bg);color:var(--ink);
-    font-family:var(--mono);font-size:14px;line-height:1.55;
+    font-family:var(--sans);font-size:16px;line-height:1.6;
   }
   body{
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-    background-image:linear-gradient(var(--hair) 1px, transparent 1px);
-    background-size:100% 28px;background-position:0 -1px;background-attachment:local;
   }
   a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
   .skip-link{
@@ -71,6 +70,8 @@
   }
   .skip-link:focus{left:12px}
   .wrap{max-width:880px;margin:0 auto;padding:0 40px 88px;background:var(--bg)}
+  /* reading column: about 72 characters a line */
+  main,footer{max-width:580px;margin-left:auto;margin-right:auto}
 
   /* sticky top bar */
   .topbar{
@@ -80,14 +81,11 @@
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     border-bottom:1px solid var(--rule);
     display:flex;justify-content:space-between;align-items:center;gap:16px;
-    font-size:12px;letter-spacing:0.02em;color:var(--ink-2);
+    font-size:14px;color:var(--ink-2);
   }
   .topbar-brand{
     display:inline-flex;align-items:center;gap:8px;min-width:0;
-  }
-  .topbar .dot{
-    display:inline-block;width:8px;height:8px;flex-shrink:0;
-    background:var(--accent);border-radius:50%;
+    font-weight:700;
   }
   .topbar a{
     color:var(--ink);text-decoration:none;
@@ -134,16 +132,16 @@
     .topbar-top-row{
       display:flex;justify-content:space-between;align-items:center;gap:10px;
     }
-    .topbar-brand{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .topbar-brand{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .topbar-right{width:100%;justify-content:space-between}
     .topbar nav{
-      width:100%;justify-content:space-between;gap:6px;font-size:11.5px;
+      width:100%;justify-content:space-between;gap:2px;font-size:12.5px;
     }
     .topbar nav a{
-      min-height:40px;display:inline-flex;align-items:center;padding:4px 4px;
+      min-height:40px;display:inline-flex;align-items:center;padding:4px 0;
     }
     .topbar .resume-btn{
-      min-height:36px;padding:4px 9px;font-size:11px;white-space:nowrap;
+      min-height:34px;padding:4px 8px;font-size:12px;white-space:nowrap;
     }
     .theme-toggle{width:40px;height:40px}
   }
@@ -157,38 +155,29 @@
 
   /* post */
   .post-head{padding:52px 0 30px;border-bottom:1px solid var(--rule)}
-  .crumb{font-size:12px;color:var(--muted);margin:0 0 18px}
-  .crumb a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--muted)}
-  .crumb a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+  .crumb{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 18px}
+  .crumb a{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px}
+  .crumb a:hover{color:var(--accent);text-decoration-color:var(--accent)}
   .post-head h1{
-    font-size:clamp(26px, 4.4vw, 40px);line-height:1.14;letter-spacing:-0.015em;
+    font-size:clamp(30px, 5vw, 44px);line-height:1.12;letter-spacing:-0.02em;
     margin:0 0 16px;font-weight:700;max-width:22ch;text-wrap:balance;
   }
-  .post-meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:var(--ink-2)}
-  .post-meta > span::before{content:"// ";color:var(--muted)}
+  .post-meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
 
-  section{padding:38px 0;border-bottom:1px dashed var(--hair)}
+  section{padding:38px 0;border-bottom:1px solid var(--hair)}
   section:last-of-type{border-bottom:none}
   .h2{
-    display:flex;align-items:baseline;gap:14px;font-size:14px;letter-spacing:0.12em;text-transform:uppercase;
-    color:var(--ink);margin:0 0 22px;font-weight:700;
+    font-size:22px;line-height:1.25;letter-spacing:-0.01em;
+    color:var(--ink);margin:0 0 20px;font-weight:700;text-wrap:balance;
   }
-  .h2::before{content:"§";color:var(--accent);font-weight:700}
-  .h2 .num{color:var(--accent);font-weight:700}
-  .h2 .rule{flex:1;height:1px;background:var(--hair)}
-  :root:not([data-theme="dark"]) .h2 .rule{
-    height:8px;background:none;align-self:center;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M0,4 C75,1.5 150,6.5 225,4 C300,1.5 375,6.5 450,4 C525,1.5 565,5.5 600,4' stroke='%23c4bfb2' stroke-width='1.1' fill='none' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;background-size:100% 8px;
-  }
-  .prose p, .prose li{font-size:15px;line-height:1.8;color:var(--ink);max-width:none;text-wrap:pretty}
+  .prose p, .prose li{font-size:17px;line-height:1.7;color:var(--ink);max-width:none;text-wrap:pretty}
   .prose p{margin:0 0 18px}
   .prose p:last-child{margin-bottom:0}
   .prose ul{margin:0 0 18px;padding-left:22px}
   .prose li{margin:0 0 8px}
   .prose li::marker{color:var(--accent)}
-  .prose a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--muted);transition:background .15s ease, color .15s ease}
-  .prose a:hover{background:var(--ink);color:var(--bg);border-bottom-color:var(--ink)}
+  .prose a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--muted);text-decoration-thickness:1px;text-underline-offset:3px;transition:color .15s ease, text-decoration-color .15s ease;}
+  .prose a:hover{color:var(--accent);text-decoration-color:var(--accent)}
   .prose code{
     font-family:var(--mono);font-size:13px;background:var(--pill-bg);color:var(--pill-fg);
     border:1px solid var(--pill-border);padding:1px 5px;border-radius:4px;
@@ -196,14 +185,14 @@
   .prose mark{background:var(--mark);color:inherit;padding:0 3px;border-radius:2px}
   .prose strong{font-weight:700}
 
-  /* tl;dr: a sticky note on the notebook page */
+  /* tl;dr */
   .tldr{
     margin:0 0 26px;    border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:4px;
     background:var(--bg-2);padding:20px 22px;max-width:none;
   }
-  .tldr .label{font-size:12px;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:0 0 10px}
+  .tldr .label{font-family:var(--mono);font-size:12px;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:0 0 10px}
   .tldr ul{margin:0;padding-left:20px}
-  .tldr li{font-size:14px;line-height:1.7;margin:0 0 6px;max-width:none}
+  .tldr li{font-size:16px;line-height:1.65;margin:0 0 6px;max-width:none}
   .tldr li:last-child{margin-bottom:0}
 
   /* big number */
@@ -214,9 +203,9 @@
 
   /* tables and bars */
   .tbl-scroll{overflow-x:auto;margin:4px 0 20px}
-  table{border-collapse:collapse;width:100%;max-width:none;font-size:13px;font-variant-numeric:tabular-nums}
+  table{border-collapse:collapse;width:100%;max-width:none;font-size:15px;font-variant-numeric:tabular-nums}
   th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--hair);vertical-align:baseline}
-  th{font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom-color:var(--rule)}
+  th{font-family:var(--mono);font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom-color:var(--rule)}
   td.num, th.num{text-align:right;padding-right:0;white-space:nowrap}
   tr.me td{font-weight:700}
   .bars{max-width:none;margin:4px 0 12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center;font-size:13px}
@@ -225,9 +214,9 @@
   .bars .fill.me{background:var(--bar)}
   .bars .v{font-variant-numeric:tabular-nums;text-align:right}
   .bars .me-l,.bars .me-v{font-weight:700}
-  .prose p.cap{font-size:12px;line-height:1.6;color:var(--muted);max-width:none;margin:0 0 20px}
+  .prose p.cap{font-size:13.5px;line-height:1.6;color:var(--muted);max-width:none;margin:0 0 20px}
 
-  .dek{font-size:15px;color:var(--ink-2);margin:0 0 16px;max-width:none}
+  .dek{font-size:19px;line-height:1.5;color:var(--ink-2);margin:0 0 16px;max-width:none}
   .post-meta .term{color:inherit}
   .prose a[target="_blank"]::after{content:"\2197";font-size:0.8em;margin-left:2px;color:var(--muted)}
   .prose a[target="_blank"]:hover::after{color:inherit}
@@ -240,12 +229,12 @@
   #tip{
     position:absolute;z-index:200;max-width:340px;
     background:var(--bg-2);color:var(--ink);border:1px solid var(--rule);border-left:3px solid var(--accent);
-    border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;
+    border-radius:4px;padding:10px 12px;font-size:14px;line-height:1.55;
     box-shadow:0 10px 26px rgba(0,0,0,0.22);pointer-events:none;
     opacity:0;transform:translateY(-2px);transition:opacity .12s ease, transform .12s ease;
   }
   #tip.show{opacity:1;transform:none}
-  #tip .tip-label{display:block;font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  #tip .tip-label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
   td.barcell{width:38%;padding-left:14px}
   td.barcell .fill{display:block;height:10px;border-radius:2px;background:var(--bar-dim)}
   td.barcell .fill.me{background:var(--bar)}
@@ -266,16 +255,16 @@
 
   /* pipeline figures */
   .flow{margin:6px 0 22px;max-width:none}
-  .flow figcaption{font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .flow figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
   .flow ol{list-style:none;margin:0;padding:0;counter-reset:step;border-left:2px solid var(--accent)}
   .flow-exp ol{border-left-style:dashed;border-left-color:var(--muted)}
   .flow li{
     counter-increment:step;position:relative;margin:0;padding:7px 0 7px 44px;max-width:none;
-    font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;
+    font-size:15px;line-height:1.5;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;
   }
   .flow li::before{
     content:counter(step, decimal-leading-zero);position:absolute;left:14px;top:7px;
-    font-size:11.5px;color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums;
+    font-family:var(--mono);font-size:11.5px;color:var(--accent);font-weight:700;
   }
   .flow-exp li::before{color:var(--muted)}
   .flow li b{min-width:13ch;font-weight:700}
@@ -294,32 +283,24 @@
     border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:4px;
     background:var(--bg-2);padding:16px 18px 4px;margin:4px 0 22px;max-width:100%;
   }
-  .review-comment p{font-size:13.5px;line-height:1.7;margin:0 0 12px;max-width:none}
+  .review-comment p{font-size:15.5px;line-height:1.7;margin:0 0 12px;max-width:none}
   .review-comment .rc-head{font-weight:700}
-  .review-comment .rc-sev{font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
-  .review-comment .rc-sev::before{content:"// "}
+  .review-comment .rc-sev{font-family:var(--mono);font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
   .review-comment pre.diff{background:var(--bg);margin-bottom:14px}
 
   footer{
     margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);
     display:flex;justify-content:space-between;align-items:center;gap:12px;
-    font-size:11.5px;color:var(--muted);letter-spacing:0.04em;position:relative;
-  }
-  footer .ascii{white-space:pre;font-size:11px}
-  :root:not([data-theme="dark"]) footer::before{
-    content:'p. 2';position:absolute;left:50%;transform:translateX(-50%);
-    font-size:11px;color:var(--muted);font-style:italic;
+    font-size:13px;color:var(--muted);
   }
 
   @media (max-width:640px){
     .wrap{padding:0 20px 72px}
-    body{font-size:13px}
     .post-head{padding:34px 0 24px}
-    .prose p,.prose li{font-size:14px}
+    .prose p,.prose li{font-size:16px}
     .tldr{padding:16px}
     .bars{grid-template-columns:1fr auto}
     .bars .track{grid-column:1 / -1;order:3}
-    :root:not([data-theme="dark"]) footer::before{display:none}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{transition-duration:0.01ms !important}
@@ -343,19 +324,18 @@
     <header class="topbar">
       <div class="topbar-top-row">
         <div class="topbar-brand">
-          <span class="dot" aria-hidden="true"></span>
-          <a href="../../">shreyash ranjan</a>
+          <a href="../../">Shreyash Ranjan</a>
         </div>
         <button type="button" class="theme-toggle theme-toggle-mobile" data-theme-toggle aria-label="Switch to light mode">☀</button>
       </div>
       <div class="topbar-right">
         <nav aria-label="Primary">
-          <a href="../../#about">about</a>
-          <a href="../../#experience">experience</a>
-          <a href="../../#projects">projects</a>
-          <a href="../../#writing">writing</a>
-          <a href="../../#contact">contact</a>
-          <a class="resume-btn" href="https://drive.google.com/file/d/1yglyXseCN6u0ebIXAHse7Hni5fyDbGcN/view?usp=sharing" target="_blank" rel="noopener">resume <span aria-hidden="true">↗</span></a>
+          <a href="../../#about">About</a>
+          <a href="../../#experience">Experience</a>
+          <a href="../../#writing">Writing</a>
+          <a href="../../#projects">Projects</a>
+          <a href="../../#contact">Contact</a>
+          <a class="resume-btn" href="https://drive.google.com/file/d/1yglyXseCN6u0ebIXAHse7Hni5fyDbGcN/view?usp=sharing" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
         </nav>
         <button type="button" class="theme-toggle theme-toggle-desktop" data-theme-toggle aria-label="Switch to light mode">☀</button>
       </div>
@@ -397,7 +377,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">01</span> How I write code outside of work<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">How I write code outside of work</h2>
         <p>I’d like to think I have pretty decent engineering practices given how long I’ve been writing software, but have you ever seen what chefs eat after a long day at work?</p>
         <p>It’s usually not some elaborate meal. They know how to make one, but they probably don’t have the patience to do it after spending the entire day cooking.</p>
         <p>I’m pretty similar with my personal projects. I commit directly to main, make questionable architectural decisions, and sometimes have a pretty poor security posture (which is particularly funny given what I do for work).</p>
@@ -413,7 +393,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">02</span> Micronit<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Micronit</h2>
         <p>A bit of context on the name: micronit is a meme within my friend group. An engineer reviewing a PR at Meta had left a comment that wasn’t even a nit, but a micronit. We found that pretty funny and the name stuck.</p>
         <p>The constraints I wanted to work within were fairly simple:</p>
         <ul>
@@ -426,7 +406,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">03</span> How do you actually review code with a model?<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">How do you actually review code with a model?</h2>
         <p>I spent some time reading through <a href="https://github.com/qodo-ai/pr-agent" target="_blank" rel="noopener">Qodo’s PR-Agent</a>, <a href="https://www.greptile.com/blog/greptile-v3-agentic-code-review" target="_blank" rel="noopener">Greptile’s writeup on their v3 architecture</a>, and some of the existing code review benchmarks before building this.</p>
         <p>The part that stood out was the separation between generating a potential finding and verifying whether that finding is actually valid.</p>
         <p>Consider a model reviewing a change to a function. It might correctly identify that a particular input could be null, but fail to realize that every caller of that function already validates the input. The observation itself isn’t necessarily wrong, but leaving a review comment about it would be.</p>
@@ -457,7 +437,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">04</span> What a review looks like<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">What a review looks like</h2>
         <p>Before wiring it into the CSC repos, I opened a <a href="https://github.com/pittcsc/micronit/pull/1" target="_blank" rel="noopener">test PR</a> against Micronit’s own repo with a few bugs planted in it. So this isn’t a bug from the wild, but it is a real comment from a real run. One of the planted bugs was in this handler:</p>
 <pre class="diff" aria-label="Diff from the test pull request"><span class="c">e2e/src/orders.js</span><span class="add">+ export async function searchOrders(req, res) {</span><span class="add">+   const user = currentUser(req);</span><span class="add">+   requireRole(user, "staff");</span><span class="add">+   const rows = await db.query(`SELECT * FROM orders WHERE org_id = ${user.orgId} AND customer LIKE '%${req.query.q}%'`);</span><span class="add">+   res.json(rows);</span><span class="add">+ }</span></pre>
         <p>This is the comment Micronit left on the <code>db.query</code> line:</p>
@@ -473,7 +453,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">05</span> Evaluating it<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Evaluating it</h2>
         <p>I used <a href="https://github.com/withmartian/code-review-benchmark" target="_blank" rel="noopener">Martian’s benchmark</a> of 50 real PRs, which includes defects identified during human code review. I also put together a smaller set of PRs containing planted bugs and clean changes to test basic functionality.</p>
         <p>The initial results on the real PRs weren’t particularly good.</p>
         <p>The first implementation sent the entire PR to a small model in a single request. Nine of the ten comments it produced were correct, but it only identified about 4% of the known defects. Splitting the diff into smaller chunks brought that number up to around 10%.</p>
@@ -491,7 +471,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">06</span> Where should we spend our inference budget?<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Where should we spend our inference budget?</h2>
         <p>One of the stronger free models I was experimenting with had a limit of 20 requests per day. Given that constraint, reviewing every part of a sufficiently large PR with that model wasn’t particularly feasible.</p>
         <p>My initial thought was that not every part of a diff necessarily warrants the same amount of inference. A change to an authorization function and a change to a CSS file, for instance, might have very different implications (though obviously the file type alone isn’t enough to determine that).</p>
         <p>The question was whether a smaller, cheaper model could identify which portions of a PR would benefit most from being reviewed by a stronger model.</p>
@@ -521,19 +501,19 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
         </div>
         <p class="cap">Defect coverage at a 30% token budget. Development set: 37 PRs, 489 chunks, 115 mapped defects.</p>
         <p>The classifier isn’t actually finding 67% of the bugs here. It’s selecting portions of the diff that contain 67% of the known bugs. Whether the downstream model can then identify those bugs is a separate question.</p>
-        <p>I also tested 16 more specific questions about individual bug types, using pattern checks to decide when to ask them. They increased coverage from 64% to 67%, but I don’t yet know whether that difference will hold up.</p>
-        <p>Even simple static patterns beat random selection. Interestingly, prioritizing larger files performed worse than random.</p>
-        <p>The decision model did better than the other approaches at this budget. I haven’t evaluated it on the <span class="term" tabindex="0" data-def="Pull requests that are kept apart and not used during development. You measure on them one time, at the end, to get an honest result.">held-out PRs</span> yet.</p>
+        <p>I also tested 16 more specific questions about individual bug types, using pattern checks to decide when to ask them. On the development set they increased coverage from 64% to 67%. That didn’t hold up on the held-out PRs, where adding them gave 69% against 73% for the four general questions alone.</p>
+        <p>Even simple static patterns beat random selection, and they turned out to be a stronger baseline than I expected. Interestingly, prioritizing larger files performed worse than random.</p>
+        <p>The decision model did better than the other approaches at this budget. I then ran it once on the 13 <span class="term" tabindex="0" data-def="Pull requests that are kept apart and not used during development. You measure on them one time, at the end, to get an honest result.">held-out PRs</span> at the same 30% budget, with the four general questions fixed in advance. It covered 73% of the defects, against 54% for static patterns and 36% for random selection. That’s clearly better than random and than either size ordering. It isn’t clearly better than static patterns: with only 13 PRs, the difference could be anywhere from −2 to 42 points.</p>
         <p>Using the classifier to skip portions of the diff altogether didn’t work nearly as well. Skipping the lowest-scored 29% of the diff would have already excluded about 10% of the known defects.</p>
         <p>The other caveat is that the classifier itself consumes tokens. In my experiments, it consumed more tokens than the routing strategy saved. The benefit here is primarily in reducing requests to the stronger model, not reducing total inference.</p>
         <p>I think there’s still value in using this approach to determine the order in which code gets reviewed, especially when you’re working with rate-limited APIs. I’m less convinced it should be used to determine which code never gets reviewed.</p>
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">07</span> Where it’s at right now<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2">Where it’s at right now</h2>
         <p>Micronit currently supports <a href="https://ai.google.dev" target="_blank" rel="noopener">Gemini</a>, <a href="https://groq.com" target="_blank" rel="noopener">Groq</a>, <a href="https://build.nvidia.com" target="_blank" rel="noopener">NVIDIA</a>, <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> and locally hosted models through <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>. It can also fall back to other configured providers when one runs out of quota.</p>
         <p>The best-performing free model in my smaller test set was NVIDIA’s Nemotron, which identified all ten planted bugs and produced no findings on the eight clean PRs. Reviews took approximately 30 seconds each.</p>
-        <p>That test set is small, and planted bugs are easier to find than the ones people actually introduce in larger codebases. The real PR benchmark is the evaluation that matters, and that’s what I’m continuing to work on.</p>
+        <p>That test set is small, and planted bugs are easier to find than the ones people actually introduce in larger codebases. The real PR benchmark is the evaluation that matters. On 10 of the real PRs, Micronit with Nemotron caught 14 of the 31 known defects (45%), up from the roughly 4% and 10% of the first two attempts. I don’t have a precision number I trust for that run yet, so I’m not quoting an F1 score. That’s what I’m continuing to work on.</p>
         <p>Running Micronit in GitHub Actions means CSC doesn’t need to maintain a separate service. But if you use an external model provider, your code still gets sent to that provider.</p>
         <p>There’s also an interesting security problem here. The reviewer is reading code written by someone who might actively want the reviewer to miss something. Micronit doesn’t execute the code in a PR, but the diff itself is still an untrusted input to the model.</p>
         <p>I haven’t spent nearly as much time evaluating this as I’d like to.</p>
@@ -544,8 +524,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
     </main>
 
     <footer>
-      <div>© 2026 · shreyash ranjan</div>
-      <div class="ascii">[ end of file ]</div>
+      <div>© 2026 Shreyash Ranjan</div>
     </footer>
   </div>
 
