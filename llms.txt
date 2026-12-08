@@ -34,6 +34,7 @@ Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigat
 
 ## Writing
 
+- [Loop Again](https://shreyashranjan.com/writing/loop-again/): Experiments in how language models reconsider their answers.
 - [Building Micronit](https://shreyashranjan.com/writing/building-micronit/): Experiments in automated code review using free inference APIs.
 
 ## Links
