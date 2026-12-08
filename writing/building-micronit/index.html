@@ -444,7 +444,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
           <li><b>Budget.</b> The 30% is measured in tokens. Chunks are taken in rank order until 30% of that PR’s diff tokens are used.</li>
           <li><b>Labels.</b> The benchmark describes each defect in prose, not by line number. So in separate requests, which the ranking never sees, I asked the decision model whether the code for each known defect appears in each chunk, and assigned the defect to its highest-scoring chunk if that score was at least 0.5. That placed 115 of the 120 defects.</li>
         </ul>
-        <p>The labelling step is the weakest part. The same model does the ranking and the labelling, so their mistakes could be correlated. I’m checking the labels with a second model before trusting these numbers.</p>
+        <p>The labelling step is the weakest part. The same model does the ranking and the labelling, so their mistakes could be correlated. So I had a second model, Nemotron, check the placements. It agreed with all 64 it answered for, and said yes for a random other chunk in 3 of 63. It only got through about half of the defects, so I’d call the labels checked, not proven.</p>
         <p>To evaluate this, I used 37 PRs containing 115 known defects and simulated a scenario where the stronger model could only review 30% of each PR.</p>
         <div class="tbl-scroll">
           <table>
