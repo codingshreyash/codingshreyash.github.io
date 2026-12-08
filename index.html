@@ -630,6 +630,26 @@
   .contact-card:hover .label{color:var(--bg-2)}
   .contact-card .val{font-size:13.5px;font-weight:500;word-break:break-word}
 
+  /* writing */
+  .posts{display:flex;flex-direction:column}
+  .post-row{
+    display:grid;grid-template-columns:20% minmax(0, 1fr) auto;gap:16px;
+    padding:18px 14px;align-items:baseline;
+    border-top:1px solid var(--hair);border-left:2px solid transparent;
+    color:var(--ink);text-decoration:none;
+    transition:background .15s ease, border-left-color .15s ease;
+  }
+  .post-row:first-child{border-top:none}
+  .post-row:hover{background:var(--bg-2);border-left-color:var(--accent)}
+  .post-row .when{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .post-row .post-title{font-size:14px;font-weight:700;display:block}
+  .post-row .post-sub{font-size:13px;color:var(--ink-2);display:block;margin-top:3px;text-wrap:pretty}
+  .post-row .read{font-size:12px;color:var(--muted);white-space:nowrap}
+  .post-row:hover .read{color:var(--accent)}
+  @media (max-width:640px){
+    .post-row{grid-template-columns:1fr;gap:4px;padding:16px 10px}
+  }
+
   /* footer */
   footer{
     margin-top:56px;padding-top:18px;
@@ -727,6 +747,7 @@
           <a href="#about">about</a>
           <a href="#experience">experience</a>
           <a href="#projects">projects</a>
+          <a href="#writing">writing</a>
           <a href="#contact">contact</a>
           <a class="resume-btn" href="https://drive.google.com/file/d/1yglyXseCN6u0ebIXAHse7Hni5fyDbGcN/view?usp=sharing" target="_blank" rel="noopener">resume <span aria-hidden="true">↗</span></a>
         </nav>
@@ -1001,9 +1022,27 @@
         </div>
       </section>
 
+      <!-- WRITING -->
+      <section id="writing">
+        <h2 class="h2"><span class="num">04</span> writing<span class="rule" aria-hidden="true"></span></h2>
+        <p class="proj-note">
+          Notes on things I'm building.
+        </p>
+        <div class="posts">
+          <a class="post-row" href="writing/building-micronit/">
+            <span class="when">Dec 2026</span>
+            <span>
+              <span class="post-title">Building Micronit</span>
+              <span class="post-sub">Experiments in automated code review using free inference APIs.</span>
+            </span>
+            <span class="read">read <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </section>
+
       <!-- CONTACT -->
       <section id="contact">
-        <h2 class="h2"><span class="num">04</span> contact<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2"><span class="num">05</span> contact<span class="rule" aria-hidden="true"></span></h2>
         <div class="contact-grid">
           <a class="contact-card" href="https://www.linkedin.com/in/shreyash-ranjan/" target="_blank" rel="noopener">
             <span class="label">LinkedIn</span>

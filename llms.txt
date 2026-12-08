@@ -32,6 +32,10 @@ Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigat
 - [Bastion](https://github.com/codingshreyash/bastion): Portfolio intelligence system with lot-level tracking, volatility-adjusted stops, and automated ETF overlap and fee-drag analysis.
 - [Classhi](https://github.com/codingshreyash/Classhi): Kalshi-style prediction markets for university computer science lectures.
 
+## Writing
+
+- [Building Micronit](https://shreyashranjan.com/writing/building-micronit/): Experiments in automated code review using free inference APIs.
+
 ## Links
 
 - Website: https://shreyashranjan.com/
