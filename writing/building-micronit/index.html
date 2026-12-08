@@ -171,7 +171,8 @@
   .prose a[target="_blank"]::after{content:"\2197";font-size:0.8em;margin-left:2px;color:var(--muted)}
   .prose a[target="_blank"]:hover::after{color:inherit}
   /* terms with a definition */
-  .term{border-bottom:1px dashed var(--accent);cursor:help;border-radius:2px}
+  .term{border-bottom:1px dashed var(--accent);cursor:help;border-radius:2px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  @media (hover:none){ .term{cursor:pointer} }
   .term:hover,.term:focus,.term.open{background:var(--mark);outline:none}
   .term:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .term code{border-bottom:none}
@@ -527,8 +528,10 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
     var tip = document.getElementById('tip');
     var terms = document.querySelectorAll('.term');
     var current = null;
+    var openedAt = 0;
     function show(el) {
       if (current && current !== el) { current.classList.remove('open'); current.setAttribute('aria-expanded', 'false'); }
+      if (current !== el) openedAt = Date.now();
       current = el;
       tip.textContent = '';
       var label = document.createElement('span');
@@ -562,7 +565,10 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       el.addEventListener('mouseleave', hide);
       el.addEventListener('focus', function() { show(el); });
       el.addEventListener('blur', hide);
-      el.addEventListener('click', function(e) { e.stopPropagation(); show(el); });
+      el.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (current === el && Date.now() - openedAt > 400) hide(); else show(el);
+      });
       el.addEventListener('keydown', function(e) {
         if (e.key !== 'Enter' && e.key !== ' ') return;
         e.preventDefault();
@@ -570,6 +576,10 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       });
     });
     document.addEventListener('click', hide);
+    document.addEventListener('touchstart', function(e) {
+      if (current && !(e.target.closest && e.target.closest('.term'))) hide();
+    }, { passive: true });
+    window.addEventListener('resize', hide);
     document.addEventListener('keydown', function(e) { if (e.key === 'Escape') hide(); });
     window.addEventListener('scroll', function() { if (current && !current.matches(':hover') && document.activeElement !== current) hide(); }, { passive: true });
   })();
