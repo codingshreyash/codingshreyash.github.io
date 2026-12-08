@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<script>
+  (function() {
+    try {
+      var savedTheme = localStorage.getItem('theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:;" />
+<title>Building Micronit | Shreyash Ranjan</title>
+<meta name="description" content="Experiments in automated code review using free inference APIs. Notes from building Micronit, an open-source AI code reviewer that runs in GitHub Actions." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://shreyashranjan.com/writing/building-micronit/" />
+
+<meta property="og:title" content="Building Micronit" />
+<meta property="og:description" content="Experiments in automated code review using free inference APIs." />
+<meta property="og:image" content="https://shreyashranjan.com/assets/images/og-preview.png?v=2" />
+<meta property="og:url" content="https://shreyashranjan.com/writing/building-micronit/" />
+<meta property="og:type" content="article" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Building Micronit" />
+<meta name="twitter:description" content="Experiments in automated code review using free inference APIs." />
+<meta name="twitter:image" content="https://shreyashranjan.com/assets/images/og-preview.png?v=2" />
+
+<link rel="icon" type="image/svg+xml" href="../../assets/images/terminal-favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --bg:#f4f1ec;--bg-2:#eae5dc;--topbar-bg:rgba(244,241,236,0.88);
+    --ink:#111111;--ink-2:#353532;--muted:#5c5952;
+    --rule:#1a1a1a;--hair:#cdc8bc;--accent:#111111;
+    --pill-bg:rgba(17,17,17,0.07);--pill-fg:#111111;--pill-border:rgba(17,17,17,0.22);
+    --mark:rgba(255,214,10,0.45);
+    --bar:#111111;--bar-dim:#b9b3a6;
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"]{
+    --bg:#1a1a1d;--bg-2:#25252a;--topbar-bg:rgba(26,26,29,0.86);
+    --ink:#ececef;--ink-2:#b8b8c0;--muted:#9898a2;
+    --rule:rgba(255,255,255,0.14);--hair:rgba(255,255,255,0.09);--accent:#4f8ef7;
+    --pill-bg:rgba(79,142,247,0.14);--pill-fg:#86b5ff;--pill-border:rgba(79,142,247,0.34);
+    --mark:rgba(79,142,247,0.26);
+    --bar:#4f8ef7;--bar-dim:#4a4a55;
+  }
+  *{box-sizing:border-box}
+  html,body{
+    margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:var(--mono);font-size:14px;line-height:1.55;
+  }
+  body{
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    background-image:linear-gradient(var(--hair) 1px, transparent 1px);
+    background-size:100% 28px;background-position:0 -1px;background-attachment:local;
+  }
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+  .skip-link{
+    position:absolute;left:-9999px;top:12px;z-index:1000;background:var(--accent);color:var(--bg);
+    padding:8px 14px;border-radius:4px;font-size:12px;font-weight:700;text-decoration:none;
+  }
+  .skip-link:focus{left:12px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 40px 88px;background:var(--bg)}
+
+  .topbar{
+    position:sticky;top:0;z-index:100;margin:0 -40px;padding:14px 40px;
+    background:var(--topbar-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--rule);
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    font-size:12px;letter-spacing:0.02em;color:var(--ink-2);
+  }
+  .topbar-brand{display:inline-flex;align-items:center;gap:8px;min-width:0}
+  .topbar .dot{display:inline-block;width:8px;height:8px;flex-shrink:0;background:var(--accent);border-radius:50%}
+  .topbar a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s ease}
+  .topbar a:hover{border-bottom-color:var(--ink)}
+  .topbar-right{display:flex;align-items:center;gap:14px}
+  .topbar nav{display:flex;gap:16px;align-items:center}
+  .topbar nav a{padding:6px 2px}
+  .theme-toggle{
+    background:var(--bg-2);border:1px solid var(--rule);width:34px;height:34px;padding:0;flex-shrink:0;
+    color:var(--ink);font-family:var(--mono);font-size:15px;line-height:1;cursor:pointer;border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .theme-toggle:hover{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+
+  /* post */
+  .post-head{padding:52px 0 30px;border-bottom:1px solid var(--rule)}
+  .crumb{font-size:12px;color:var(--muted);margin:0 0 18px}
+  .crumb a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--muted)}
+  .crumb a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+  .post-head h1{
+    font-size:clamp(26px, 4.4vw, 40px);line-height:1.14;letter-spacing:-0.015em;
+    margin:0 0 16px;font-weight:700;max-width:22ch;text-wrap:balance;
+  }
+  .post-meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:var(--ink-2)}
+  .post-meta > span::before{content:"// ";color:var(--muted)}
+
+  section{padding:38px 0;border-bottom:1px dashed var(--hair)}
+  section:last-of-type{border-bottom:none}
+  .h2{
+    display:flex;align-items:baseline;gap:14px;font-size:14px;letter-spacing:0.12em;text-transform:uppercase;
+    color:var(--ink);margin:0 0 22px;font-weight:700;
+  }
+  .h2::before{content:"§";color:var(--accent);font-weight:700}
+  .h2 .num{color:var(--accent);font-weight:700}
+  .h2 .rule{flex:1;height:1px;background:var(--hair)}
+  :root:not([data-theme="dark"]) .h2 .rule{
+    height:8px;background:none;align-self:center;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M0,4 C75,1.5 150,6.5 225,4 C300,1.5 375,6.5 450,4 C525,1.5 565,5.5 600,4' stroke='%23c4bfb2' stroke-width='1.1' fill='none' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-size:100% 8px;
+  }
+  .prose p, .prose li{font-size:15px;line-height:1.8;color:var(--ink);max-width:66ch;text-wrap:pretty}
+  .prose p{margin:0 0 18px}
+  .prose p:last-child{margin-bottom:0}
+  .prose ul{margin:0 0 18px;padding-left:22px}
+  .prose li{margin:0 0 8px}
+  .prose li::marker{color:var(--accent)}
+  .prose a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--muted);transition:background .15s ease, color .15s ease}
+  .prose a:hover{background:var(--ink);color:var(--bg);border-bottom-color:var(--ink)}
+  .prose code{
+    font-family:var(--mono);font-size:13px;background:var(--pill-bg);color:var(--pill-fg);
+    border:1px solid var(--pill-border);padding:1px 5px;border-radius:4px;
+  }
+  .prose mark{background:var(--mark);color:inherit;padding:0 3px;border-radius:2px}
+  .prose strong{font-weight:700}
+
+  /* tl;dr: a sticky note on the notebook page */
+  .tldr{
+    border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:4px;
+    background:var(--bg-2);padding:20px 22px;max-width:70ch;
+  }
+  .tldr .label{font-size:12px;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:0 0 10px}
+  .tldr ul{margin:0;padding-left:20px}
+  .tldr li{font-size:14px;line-height:1.7;margin:0 0 6px;max-width:none}
+  .tldr li:last-child{margin-bottom:0}
+
+  /* big number */
+  .stat{display:flex;flex-wrap:wrap;gap:14px 40px;margin:6px 0 24px}
+  .stat div{min-width:0}
+  .stat .n{font-size:clamp(26px, 5vw, 40px);font-weight:700;line-height:1.1;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:4px}
+
+  /* tables and bars */
+  .tbl-scroll{overflow-x:auto;margin:4px 0 20px}
+  table{border-collapse:collapse;width:100%;max-width:70ch;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--hair);vertical-align:baseline}
+  th{font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom-color:var(--rule)}
+  td.num, th.num{text-align:right;padding-right:0;white-space:nowrap}
+  tr.me td{font-weight:700}
+  .bars{max-width:70ch;margin:4px 0 12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center;font-size:13px}
+  .bars .track{height:12px;background:var(--pill-bg);border-radius:2px;overflow:hidden}
+  .bars .fill{height:100%;background:var(--bar-dim);border-radius:2px}
+  .bars .fill.me{background:var(--bar)}
+  .bars .v{font-variant-numeric:tabular-nums;text-align:right}
+  .bars .me-l,.bars .me-v{font-weight:700}
+  .cap{font-size:12px;color:var(--muted);max-width:70ch;margin:0 0 20px}
+
+  .dek{font-size:15px;color:var(--ink-2);margin:0 0 16px;max-width:60ch}
+  .post-meta .term{color:inherit}
+  .prose a[target="_blank"]::after{content:"\2197";font-size:0.8em;margin-left:2px;color:var(--muted)}
+  .prose a[target="_blank"]:hover::after{color:inherit}
+  /* terms with a definition */
+  .term{border-bottom:1px dashed var(--accent);cursor:help;border-radius:2px}
+  .term:hover,.term:focus,.term.open{background:var(--mark);outline:none}
+  .term:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .term code{border-bottom:none}
+  #tip{
+    position:absolute;z-index:200;max-width:340px;
+    background:var(--bg-2);color:var(--ink);border:1px solid var(--rule);border-left:3px solid var(--accent);
+    border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;
+    box-shadow:0 10px 26px rgba(0,0,0,0.22);pointer-events:none;
+    opacity:0;transform:translateY(-2px);transition:opacity .12s ease, transform .12s ease;
+  }
+  #tip.show{opacity:1;transform:none}
+  #tip .tip-label{display:block;font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  td.barcell{width:38%;padding-left:14px}
+  td.barcell .fill{display:block;height:10px;border-radius:2px;background:var(--bar-dim)}
+  td.barcell .fill.me{background:var(--bar)}
+  @media (max-width:640px){ td.barcell{display:none} th:last-child{display:none} #tip{max-width:calc(100vw - 32px)} }
+
+  footer{
+    margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    font-size:11.5px;color:var(--muted);letter-spacing:0.04em;position:relative;
+  }
+  footer .ascii{white-space:pre;font-size:11px}
+  :root:not([data-theme="dark"]) footer::before{
+    content:'p. 2';position:absolute;left:50%;transform:translateX(-50%);
+    font-size:11px;color:var(--muted);font-style:italic;
+  }
+
+  @media (max-width:640px){
+    .wrap{padding:0 20px 72px}
+    body{font-size:13px}
+    .topbar{margin:0 -20px;padding:10px 20px}
+    .topbar-brand a{font-size:11px}
+    .topbar nav{gap:12px;font-size:11.5px}
+    .topbar nav a{min-height:40px;display:inline-flex;align-items:center}
+    .theme-toggle{width:40px;height:40px}
+    .post-head{padding:34px 0 24px}
+    .prose p,.prose li{font-size:14px}
+    .tldr{padding:16px}
+    .bars{grid-template-columns:1fr auto}
+    .bars .track{grid-column:1 / -1;order:3}
+    :root:not([data-theme="dark"]) footer::before{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition-duration:0.01ms !important}
+  }
+</style>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Building Micronit",
+  "datePublished": "2026-12-08",
+  "author": { "@type": "Person", "name": "Shreyash Ranjan", "url": "https://shreyashranjan.com/" },
+  "mainEntityOfPage": "https://shreyashranjan.com/writing/building-micronit/"
+}
+</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="dot" aria-hidden="true"></span>
+        <a href="../../">shreyash ranjan</a>
+      </div>
+      <div class="topbar-right">
+        <nav aria-label="Primary">
+          <a href="../../#writing">writing</a>
+          <a href="../../#projects">projects</a>
+          <a href="../../#contact">contact</a>
+        </nav>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode">☀</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <header class="post-head">
+        <p class="crumb"><a href="../../#writing">writing</a> / micronit</p>
+        <h1>Building Micronit</h1>
+        <p class="dek">Experiments in automated code review using free inference APIs.</p>
+        <div class="post-meta">
+          <span>December 8, 2026</span>
+          <span>hover or tap a <span class="term" tabindex="0" data-def="Like this. Each one gives a short definition in simple words.">dotted term</span> for a definition</span>
+        </div>
+      </header>
+
+      <section class="prose">
+        <p>I was curious the other day about how much code I’ve written this year, especially given how much of my development workflow now involves coding <span class="term" tabindex="0" data-def="AI programs that write and change code. A person gives the instructions and examines the result.">agents</span>. So I ran <span class="term" tabindex="0" data-def="A git command that shows, for each commit, the number of lines added and removed in each file."><code>git log --numstat</code></span> across the repos on my laptop and got some pretty interesting numbers.</p>
+        <div class="stat">
+          <div><div class="n">501,064</div><div class="l">lines added</div></div>
+          <div><div class="n">86,452</div><div class="l">lines deleted</div></div>
+          <div><div class="n">2,027</div><div class="l">commits</div></div>
+          <div><div class="n">23</div><div class="l">repos</div></div>
+        </div>
+        <p>Across 23 repos and 2,027 commits, I’ve added 501,064 lines of code and deleted another 86,452. This excludes things like <span class="term" tabindex="0" data-def="Files that a package manager writes automatically. They record the exact version of each dependency.">lockfiles</span>, build artifacts, data files, and all the work I’ve done at <a href="https://www.nvidia.com" target="_blank" rel="noopener">NVIDIA</a> and <a href="https://www.coinbase.com" target="_blank" rel="noopener">Coinbase</a>.</p>
+        <p>Now, obviously I didn’t write half a million lines of code myself. A large portion of that was written with the help of agents, and the number itself is a measure of cumulative additions, not how much unique code I’ve produced. I don’t think lines of code is a particularly useful measure of productivity either.</p>
+        <p>What I was more interested in was how much of that code actually got reviewed, and whether the way we review code has kept up with the way we write it.</p>
+      </section>
+
+      <section class="prose">
+        <h2 class="h2"><span class="num">01</span> How I write code outside of work<span class="rule" aria-hidden="true"></span></h2>
+        <p>I like to think I have reasonably good engineering practices. I’ve been writing software for a decent amount of time now, but there’s a pretty big difference between how I write code at work and how I write code for my own projects.</p>
+        <p>Have you ever seen what chefs eat when they get home from work? It’s usually not some elaborate meal that adheres to everything they’ve learned about cooking. It’s something quick that tastes good and doesn’t require a whole lot of effort.</p>
+        <p>I think I’m pretty similar when it comes to writing software outside of work.</p>
+        <p>I commit directly to main, make questionable architectural decisions, and sometimes have a pretty poor security posture (which is particularly funny given what I do for work).</p>
+        <p>A lot of what I enjoy about writing software outside of work is getting to spend time on things I don’t necessarily get to do at work. I really enjoy working on UI/UX, experimenting with interesting features, and generally having an outlet for my creativity. Agents have made that considerably more enjoyable because the time between having an idea and actually being able to play around with it has gotten so much shorter.</p>
+        <p>What usually ends up happening is that I’ll build a bunch of things and then spend a few days making passes through the codebase, cleaning up <span class="term" tabindex="0" data-def="Low-quality code or text that an AI model made and that nobody examined carefully.">AI slop</span>, removing dead code, consolidating abstractions, fixing security issues, and reconsidering some of the architectural decisions I made along the way.</p>
+        <p>I’ve noticed a similar shift at <a href="https://pittcsc.org" target="_blank" rel="noopener">PittCSC</a>. A few years ago, there were usually only a handful of people who understood our codebase well enough to make substantial changes to it. Nowadays, I think anyone who’s sufficiently interested can get pretty far with an agent. They’re remarkably good at navigating unfamiliar codebases, and the barrier to contributing is considerably lower than it used to be.</p>
+        <p>The problem is that we can also accumulate <span class="term" tabindex="0" data-def="Work that you must do later because you used a fast solution now. Too much of it makes changes slow and risky.">technical debt</span> at a much faster rate than we used to.</p>
+        <p>I don’t particularly want to give up the speed at which I can build things now, nor do I want to introduce a bunch of engineering processes into projects that I work on for fun.</p>
+        <p>What I would like is to catch more of these issues as I’m introducing them, rather than having to go back and clean up everything a few weeks later.</p>
+        <p>So naturally, I started looking into AI code reviewers.</p>
+        <p>There are already some pretty good ones out there (<a href="https://www.greptile.com" target="_blank" rel="noopener">Greptile</a>, <a href="https://www.coderabbit.ai" target="_blank" rel="noopener">CodeRabbit</a>, <a href="https://www.qodo.ai" target="_blank" rel="noopener">Qodo</a>, etc.). My issue with using them for CSC was largely the cost, especially given that we’re a student organization and the people contributing to our repos change every semester.</p>
+        <p>I was curious how much of what these tools do could be replicated using <a href="https://docs.github.com/en/actions" target="_blank" rel="noopener">GitHub Actions</a> and the free <span class="term" tabindex="0" data-def="The operation in which an AI model reads an input and gives an answer. Providers usually bill for it.">inference</span> APIs that are already available to us.</p>
+      </section>
+
+      <section class="prose">
+        <h2 class="h2"><span class="num">02</span> Micronit<span class="rule" aria-hidden="true"></span></h2>
+        <p>A bit of context on the name: micronit is a meme within my friend group. An engineer reviewing a PR at Meta had left a comment that wasn’t even a <span class="term" tabindex="0" data-def="A small comment in a code review about something that is not important, such as a name or a space.">nit</span>, but a micronit. We found that pretty funny and the name stuck.</p>
+        <p>The constraints I wanted to work within were fairly simple:</p>
+        <ul>
+          <li>Everything should run within <span class="term" tabindex="0" data-def="A GitHub service that runs scripts automatically, for example when a person opens a pull request.">GitHub Actions</span>.</li>
+          <li>There shouldn’t be a server or database that someone at CSC has to maintain after I graduate.</li>
+          <li>It should be possible to use it without paying for model inference.</li>
+          <li>People should be able to bring their own models and API keys, with paid inference being opt-in and subject to a <span class="term" tabindex="0" data-def="A maximum amount of money. When the cost gets to this amount, the tool stops and does not spend more.">hard dollar cap</span>.</li>
+        </ul>
+        <p>The last two constraints ended up being considerably more interesting than I initially thought.</p>
+        <p>There are quite a few providers offering free inference, but they have different limits on the number of requests you can make, the number of <span class="term" tabindex="0" data-def="The small pieces of text that a model reads and writes. One token is approximately three quarters of an English word. Limits and prices are in tokens.">tokens</span> you can use, and which models are available. A reviewer that works well on a small PR isn’t necessarily going to work well when someone changes a few thousand lines across a dozen files.</p>
+      </section>
+
+      <section class="prose">
+        <h2 class="h2"><span class="num">03</span> How do you actually review code with a model?<span class="rule" aria-hidden="true"></span></h2>
+        <p>I spent some time reading through <a href="https://github.com/qodo-ai/pr-agent" target="_blank" rel="noopener">Qodo’s PR-Agent</a>, <a href="https://www.greptile.com/blog/greptile-v3-agentic-code-review" target="_blank" rel="noopener">Greptile’s writeup on their v3 architecture</a>, and some of the existing code review benchmarks before building this.</p>
+        <p>One of the things I found interesting was the separation between generating a potential finding and verifying whether that finding is actually valid.</p>
+        <p>Consider a model reviewing a change to a function. It might correctly identify that a particular input could be <span class="term" tabindex="0" data-def="A value that means &quot;nothing here&quot;. If code uses it as a real value, the program can stop with an error.">null</span>, but fail to realize that every caller of that function already validates the input. The observation itself isn’t necessarily wrong, but leaving a review comment about it would be.</p>
+        <p>There are two problems here: getting the model enough context to reason about the change, and determining whether the reasoning it produces is correct.</p>
+        <p>Micronit attempts to address these separately. It retrieves relevant context from the repository, generates potential findings, and then makes a separate verification request for those findings. It also checks that the lines referenced by the model actually exist in the <span class="term" tabindex="0" data-def="The list of lines that a change adds and removes.">diff</span>.</p>
+        <p>For the context retrieval, I wanted to see how far I could get with relatively simple repository searches before introducing things like <span class="term" tabindex="0" data-def="Lists of numbers that represent the meaning of text. A vector database stores them and finds text with a similar meaning.">embeddings or a vector database</span>. In many cases, finding where a function is called or where a type is defined is enough to give the model substantially more useful context than the diff alone.</p>
+      </section>
+
+      <section class="prose">
+        <h2 class="h2"><span class="num">04</span> Evaluating it<span class="rule" aria-hidden="true"></span></h2>
+        <p>I used <a href="https://github.com/withmartian/code-review-benchmark" target="_blank" rel="noopener">Martian’s benchmark</a> of 50 real PRs, which includes defects identified during human code review. I also put together a smaller set of PRs containing <span class="term" tabindex="0" data-def="Defects that I put into code deliberately, to see if the reviewer finds them.">planted bugs</span> and clean changes to test basic functionality.</p>
+        <p>The initial results on the real PRs weren’t particularly good.</p>
+        <p>The first implementation sent the entire PR to a small model in a single request. Nine of the ten comments it produced were correct, but it only identified about 4% of the known defects. Splitting the diff into smaller chunks brought that number up to around 10%.</p>
+        <p>For context, the paid reviewers reported in the benchmark have <span class="term" tabindex="0" data-def="One number from 0 to 1 that combines precision and recall. Precision: the part of the comments that are correct. Recall: the part of the real defects that the tool found. F1 is high only if the two are high.">F1 scores</span> ranging from approximately 0.44 to 0.64. My initial implementation was nowhere near that.</p>
+        <p>What made this difficult to debug was that I couldn’t immediately tell how much of the problem was attributable to the model itself.</p>
+        <p>After looking more closely at the individual requests, I found a few issues in my own implementation:</p>
+        <ul>
+          <li>Larger diffs were being truncated without any indication that portions of the PR hadn’t been reviewed.</li>
+          <li>An <span class="term" tabindex="0" data-def="A text format for data. An empty JSON object is {} and contains no data.">empty JSON object</span> returned by the model was being treated as a successful review with no findings.</li>
+          <li>Files containing only deleted lines were being skipped.</li>
+        </ul>
+        <p>The last one is particularly problematic from a security perspective. Think about what happens when a PR removes an <span class="term" tabindex="0" data-def="Code that makes sure a user has permission to do an action before the action occurs.">authorization check</span>. There might not be a single added line in the file, but the change could introduce a fairly serious vulnerability.</p>
+        <p>I ended up changing how the reviewer tracks coverage. Each portion of the diff now needs to either produce a valid review response or be explicitly marked as unreviewed in the summary.</p>
+        <p>I think this is an important distinction to make when evaluating any automated code reviewer. A PR with no findings and a PR that wasn’t successfully reviewed shouldn’t be indistinguishable to the person merging it.</p>
+      </section>
+
+      <section class="prose">
+        <h2 class="h2"><span class="num">05</span> Where should we spend our inference budget?<span class="rule" aria-hidden="true"></span></h2>
+        <p>This ended up being the part of the project I was most interested in.</p>
+        <p>One of the stronger free models I was experimenting with had a <span class="term" tabindex="0" data-def="The maximum number of requests or tokens that a provider permits in a period, for example each day.">limit of 20 requests per day</span>. Given that constraint, reviewing every part of a sufficiently large PR with that model wasn’t particularly feasible.</p>
+        <p>My initial thought was that not every part of a diff necessarily warrants the same amount of inference. A change to an authorization function and a change to a CSS file, for instance, might have very different implications (though obviously the file type alone isn’t enough to determine that).</p>
+        <p>What I wanted to find out was whether a smaller, cheaper model could identify which portions of a PR would benefit most from being reviewed by a stronger model.</p>
+        <p>I experimented with a <span class="term" tabindex="0" data-def="A small model that answers a yes or no question with a probability. It does not write text.">decision model</span> that answers a set of questions about each chunk of the diff. Rather than asking it to generate a review, I wanted to see if it could identify portions of the code that were more likely to contain defects.</p>
+        <p>To evaluate this, I used 37 PRs containing 115 known defects and simulated a scenario where the stronger model could only review 30% of each PR.</p>
+        <div class="tbl-scroll">
+          <table>
+            <thead><tr><th>Selection strategy</th><th class="num">Known defects covered</th><th aria-hidden="true"></th></tr></thead>
+            <tbody>
+              <tr class="me"><td>Decision model</td><td class="num">67%</td><td class="barcell" aria-hidden="true"><span class="fill me" style="width:67%"></span></td></tr>
+              <tr><td><span class="term" tabindex="0" data-def="Simple text searches for code that frequently has defects, for example database queries or permission checks. No model is used.">Static risk patterns</span></td><td class="num">51%</td><td class="barcell" aria-hidden="true"><span class="fill" style="width:51%"></span></td></tr>
+              <tr><td>Smallest files first</td><td class="num">49%</td><td class="barcell" aria-hidden="true"><span class="fill" style="width:49%"></span></td></tr>
+              <tr><td>Random selection</td><td class="num">41%</td><td class="barcell" aria-hidden="true"><span class="fill" style="width:41%"></span></td></tr>
+              <tr><td>Largest files first</td><td class="num">32%</td><td class="barcell" aria-hidden="true"><span class="fill" style="width:32%"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The classifier isn’t actually finding 67% of the bugs here. It’s selecting portions of the diff that contain 67% of the known bugs. Whether the downstream model can then identify those bugs is a separate question.</p>
+        <p>There are a few things I find interesting about these results.</p>
+        <p>First, even relatively simple static patterns performed better than random selection. Second, selecting the largest files first performed worse than random, which suggests that file size isn’t a particularly useful proxy for where we should spend our inference budget.</p>
+        <p>The decision model did considerably better than the other approaches at this particular budget, although I’m still validating the defect labels and haven’t evaluated it on the <span class="term" tabindex="0" data-def="Pull requests that are kept apart and not used during development. You measure on them one time, at the end, to get an honest result.">held-out PRs</span> yet.</p>
+        <p>I also wanted to see if the classifier could be used to skip reviewing portions of the diff altogether. That didn’t work nearly as well. Skipping the lowest-scored 29% of the diff would have already excluded about 10% of the known defects.</p>
+        <p>The other caveat is that the classifier itself consumes tokens. In my experiments, it consumed more tokens than the routing strategy saved. The benefit here is primarily in reducing requests to the stronger model, not reducing total inference.</p>
+        <p>I think there’s still value in using this approach to determine the order in which code gets reviewed, especially when you’re working with <span class="term" tabindex="0" data-def="With a limit on the number of requests that you can send in a period.">rate-limited</span> APIs. I’m less convinced it should be used to determine which code never gets reviewed.</p>
+      </section>
+
+      <section class="prose">
+        <h2 class="h2"><span class="num">06</span> Does asking more specific questions help?<span class="rule" aria-hidden="true"></span></h2>
+        <p>Something else I wanted to experiment with was how specific the questions asked of the decision model should be.</p>
+        <p>My intuition was that asking a model about a particular class of vulnerability (is there a missing authorization check, an <span class="term" tabindex="0" data-def="Code starts a task that takes time and does not wait for it to finish. Thus an error from the task can be lost.">unawaited asynchronous operation</span>, a <span class="term" tabindex="0" data-def="A defect that occurs when two operations run at the same time and the result depends on which one finishes first.">race condition</span>, etc.) would be more useful than asking it a handful of general questions about whether something was wrong with the code.</p>
+        <p>I put together 16 specific hypotheses covering different classes of bugs and used relatively cheap pattern checks to determine which hypotheses were applicable to each chunk. I then compared that approach against four general questions.</p>
+        <p>Interestingly, the additional specificity didn’t produce a measurable improvement in my initial experiments.</p>
+        <p>I’m not entirely sure why yet. It could be that the general questions are already capturing much of the same information, that the <span class="term" tabindex="0" data-def="Each specific question is asked only if a simple text search finds related code in that part of the diff.">static gating</span> is too restrictive, or that the decision model itself isn’t capable of reliably making some of these distinctions.</p>
+        <p>I want to spend some more time understanding this before drawing any conclusions about whether the additional hypotheses are worth keeping.</p>
+      </section>
+
+      <section class="prose">
+        <h2 class="h2"><span class="num">07</span> Where it’s at right now<span class="rule" aria-hidden="true"></span></h2>
+        <p>Micronit currently supports <a href="https://ai.google.dev" target="_blank" rel="noopener">Gemini</a>, <a href="https://groq.com" target="_blank" rel="noopener">Groq</a>, <a href="https://build.nvidia.com" target="_blank" rel="noopener">NVIDIA</a>, <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> and locally hosted models through <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>. It can also fall back to other configured providers when one runs out of quota.</p>
+        <p>The best-performing free model in my smaller test set was NVIDIA’s Nemotron, which identified all ten planted bugs and produced no findings on the eight clean PRs. Reviews took approximately 30 seconds each.</p>
+        <p>I’m fairly cautious about that result given how small the test set is and how different planted bugs can be from the types of bugs people actually introduce in larger codebases. The real PR benchmark is a much more interesting evaluation, and that’s what I’m continuing to work on.</p>
+        <p>There are also some security considerations with building something like this. Running within GitHub Actions means we don’t need to give another application persistent access to our repositories, but it doesn’t mean the code never leaves GitHub. If you’re using an external inference provider, you’re still sending source code to that provider.</p>
+        <p>Micronit doesn’t execute code from the PR, and the contents of the diff are treated as <span class="term" tabindex="0" data-def="Data that can come from an attacker. The tool does not obey instructions that are in it.">untrusted input</span>. There is more work to be done in evaluating how reliably the system handles <span class="term" tabindex="0" data-def="Inputs that a person makes deliberately to cause a tool to do the wrong thing.">adversarial inputs</span>.</p>
+        <p>Ultimately, I wanted to build something we could actually use at CSC without introducing another service that someone has to pay for and maintain.</p>
+        <p>What I’m hoping is that the mess I eventually have to clean up is considerably smaller, and that everyone at CSC can continue shipping things quickly without accumulating quite as much technical debt along the way.</p>
+        <p>The code and benchmark results are available at <a href="https://github.com/pittcsc/micronit" target="_blank" rel="noopener">github.com/pittcsc/micronit</a>.</p>
+        <p>If you end up trying it on your own repo, I’d be particularly interested in seeing the bugs it misses.</p>
+      </section>
+    </main>
+
+    <footer>
+      <div>© 2026 · shreyash ranjan</div>
+      <div class="ascii">[ end of file ]</div>
+    </footer>
+  </div>
+
+<script>
+  (function() {
+    var toggles = document.querySelectorAll('[data-theme-toggle]');
+    function sync(theme) {
+      var label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      toggles.forEach(function(btn) {
+        btn.textContent = theme === 'dark' ? '☀' : '◐';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+      });
+    }
+    sync(document.documentElement.getAttribute('data-theme') || 'dark');
+    toggles.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        sync(next);
+      });
+    });
+  })();
+</script>
+
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+<script>
+  // Definitions for terms: shown on hover, on keyboard focus and on tap.
+  (function() {
+    var tip = document.getElementById('tip');
+    var terms = document.querySelectorAll('.term');
+    var current = null;
+    function show(el) {
+      current = el;
+      tip.textContent = '';
+      var label = document.createElement('span');
+      label.className = 'tip-label';
+      label.textContent = 'definition';
+      tip.appendChild(label);
+      tip.appendChild(document.createTextNode(el.getAttribute('data-def')));
+      tip.classList.add('show');
+      el.classList.add('open');
+      var r = el.getBoundingClientRect();
+      var w = tip.offsetWidth, h = tip.offsetHeight;
+      var left = Math.min(Math.max(12, r.left), document.documentElement.clientWidth - w - 12);
+      var top = r.bottom + 8;
+      if (top + h > window.innerHeight - 8 && r.top - h - 8 > 0) top = r.top - h - 8;
+      tip.style.left = (left + window.scrollX) + 'px';
+      tip.style.top = (top + window.scrollY) + 'px';
+    }
+    function hide() {
+      if (current) current.classList.remove('open');
+      current = null;
+      tip.classList.remove('show');
+    }
+    terms.forEach(function(el, i) {
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', el.textContent + '. Definition: ' + el.getAttribute('data-def'));
+      el.addEventListener('mouseenter', function() { show(el); });
+      el.addEventListener('mouseleave', hide);
+      el.addEventListener('focus', function() { show(el); });
+      el.addEventListener('blur', hide);
+      el.addEventListener('click', function(e) { e.stopPropagation(); if (current === el && e.detail === 0) hide(); else show(el); });
+    });
+    document.addEventListener('click', hide);
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') hide(); });
+    window.addEventListener('scroll', function() { if (current && !current.matches(':hover') && document.activeElement !== current) hide(); }, { passive: true });
+  })();
+</script>
+</body>
+</html>

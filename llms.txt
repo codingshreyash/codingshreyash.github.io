@@ -34,7 +34,7 @@ Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigat
 
 ## Writing
 
-- [i added 500k lines of code this year. who reviews it?](https://shreyashranjan.com/writing/code-review-is-the-bottleneck/): Code review as the bottleneck, and notes from building Micronit, a free AI code reviewer that runs in GitHub Actions.
+- [Building Micronit](https://shreyashranjan.com/writing/building-micronit/): Experiments in automated code review using free inference APIs.
 
 ## Links
 
