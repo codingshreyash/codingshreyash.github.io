@@ -63,6 +63,12 @@
     --shadow:0 10px 26px rgba(17,17,17,0.08);
     --sans:'Google Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --mono:'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --co-nvidia:#2e6900;
+    --co-coinbase:#0052ff;
+    --co-palantir:#434e5e;
+    --co-vanguard:#96151d;
+    --co-lockheed:#002f6c;
+    --co-pitt:#003594;
     --gh-0:#e4dfd3;
     --gh-1:#9be9a8;
     --gh-2:#40c463;
@@ -88,6 +94,12 @@
     --live-bg:rgba(74,222,128,0.12);
     --live-border:rgba(74,222,128,0.32);
     --shadow:0 14px 32px rgba(0,0,0,0.36);
+    --co-nvidia:#7ec400;
+    --co-coinbase:#5b96ff;
+    --co-palantir:#cbd5e0;
+    --co-vanguard:#ec7085;
+    --co-lockheed:#56a8eb;
+    --co-pitt:#ffb81c;
     --gh-0:#2d2d34;
     --gh-1:#0e4429;
     --gh-2:#006d32;
@@ -336,7 +348,7 @@
     transition:background .15s ease, border-left-color .15s ease;
   }
   .row:first-child{border-top:none}
-  .row:hover{background:var(--bg-2);border-left-color:var(--accent)}
+  .row:hover{background:var(--bg-2);border-left-color:var(--row-accent, var(--accent))}
   .row .when{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
   .row .what{font-size:16px;min-width:0}
   .row .what .co{font-weight:700}
@@ -379,7 +391,7 @@
   }
   .role-step.is-incoming::before{
     background:var(--bg);
-    border-color:var(--accent);
+    border-color:var(--co-nvidia);
   }
   .role-step .job-title{font-weight:700;color:var(--ink)}
   .role-step .step-when{
@@ -531,6 +543,17 @@
     display:flex;justify-content:space-between;align-items:center;gap:12px;
     font-size:13px;color:var(--muted);
   }
+  /* company names in their logo colors */
+  .co-nvidia{color:var(--co-nvidia)}
+  .co-coinbase{color:var(--co-coinbase)}
+  .co-palantir{color:var(--co-palantir)}
+  .co-vanguard{color:var(--co-vanguard)}
+  .co-lockheed{color:var(--co-lockheed)}
+  .co-pitt{color:var(--co-pitt)}
+  a[class*="co-"]{font-weight:500;text-decoration:none;transition:opacity .15s ease}
+  .row .what a[class*="co-"]{font-weight:700}
+  a[class*="co-"]:hover{opacity:0.78;text-decoration:underline;text-underline-offset:3px}
+
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{
@@ -623,8 +646,8 @@
           </div>
 
           <p class="role">
-            <strong>Incoming Applied Security Researcher at NVIDIA</strong><br />
-            Previously Coinbase, Palantir, Vanguard and Lockheed Martin
+            <strong>Incoming Applied Security Researcher at <a href="https://www.nvidia.com" target="_blank" rel="noopener" class="co-nvidia">NVIDIA</a></strong><br />
+            Previously <a href="https://www.coinbase.com" target="_blank" rel="noopener" class="co-coinbase">Coinbase</a>, <a href="https://www.palantir.com" target="_blank" rel="noopener" class="co-palantir">Palantir</a>, <a href="https://www.vanguard.com" target="_blank" rel="noopener" class="co-vanguard">Vanguard</a> and <a href="https://www.lockheedmartin.com" target="_blank" rel="noopener" class="co-lockheed">Lockheed Martin</a>
           </p>
 
           <div class="hero-actions">
@@ -687,10 +710,10 @@
       <section id="experience">
         <h2 class="h2">Experience</h2>
         <div class="xp">
-          <div class="row">
+          <div class="row" style="--row-accent:var(--co-nvidia)">
             <div class="when">2026 —</div>
             <div class="what">
-              <a href="https://www.nvidia.com" target="_blank" rel="noopener" class="co link">NVIDIA</a>
+              <a href="https://www.nvidia.com" target="_blank" rel="noopener" class="co co-nvidia">NVIDIA</a>
               <div class="role-chain">
                 <div class="role-step is-incoming">
                   <span class="job-title">Applied Security Researcher</span>
@@ -705,37 +728,37 @@
             <div class="where">Santa Clara, CA</div>
           </div>
 
-          <div class="row">
+          <div class="row" style="--row-accent:var(--co-coinbase)">
             <div class="when">May 2025 — May 2026</div>
             <div class="what">
-              <a href="https://www.coinbase.com" target="_blank" rel="noopener" class="co link">Coinbase</a>
+              <a href="https://www.coinbase.com" target="_blank" rel="noopener" class="co co-coinbase">Coinbase</a>
               <span class="title"><span class="job-title">Software Engineer Intern</span> · Infra / IAM</span>
             </div>
             <div class="where">New York, NY</div>
           </div>
 
-          <div class="row">
+          <div class="row" style="--row-accent:var(--co-palantir)">
             <div class="when">Nov 2024 — Jan 2025</div>
             <div class="what">
-              <a href="https://www.palantir.com" target="_blank" rel="noopener" class="co link">Palantir</a>
+              <a href="https://www.palantir.com" target="_blank" rel="noopener" class="co co-palantir">Palantir</a>
               <span class="title"><span class="job-title">Fellowship</span> · AI Platform (AIP)</span>
             </div>
             <div class="where">Remote</div>
           </div>
 
-          <div class="row">
+          <div class="row" style="--row-accent:var(--co-vanguard)">
             <div class="when">May 2024 — Aug 2024</div>
             <div class="what">
-              <a href="https://www.vanguard.com" target="_blank" rel="noopener" class="co link">Vanguard</a>
+              <a href="https://www.vanguard.com" target="_blank" rel="noopener" class="co co-vanguard">Vanguard</a>
               <span class="title"><span class="job-title">Software Engineer Intern</span> · Fraud Engineering</span>
             </div>
             <div class="where">Malvern, PA</div>
           </div>
 
-          <div class="row">
+          <div class="row" style="--row-accent:var(--co-lockheed)">
             <div class="when">Jun 2021 — Aug 2023</div>
             <div class="what">
-              <a href="https://www.lockheedmartin.com" target="_blank" rel="noopener" class="co link">Lockheed Martin</a>
+              <a href="https://www.lockheedmartin.com" target="_blank" rel="noopener" class="co co-lockheed">Lockheed Martin</a>
               <span class="title"><span class="job-title">Software Engineer Intern</span> · Cyber / Cloud</span>
             </div>
             <div class="where">King of Prussia, PA</div>
@@ -744,7 +767,7 @@
 
         <div class="edu-bar">
           <div>
-            <a href="https://www.pitt.edu" target="_blank" rel="noopener" class="link">University of Pittsburgh</a> · <strong>BS: Computer Science</strong> · Concentration in Mathematics
+            <a href="https://www.pitt.edu" target="_blank" rel="noopener" class="co-pitt">University of Pittsburgh</a> · <strong>BS: Computer Science</strong> · Concentration in Mathematics
           </div>
         </div>
       </section>
