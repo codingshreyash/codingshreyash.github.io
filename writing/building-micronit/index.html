@@ -137,7 +137,7 @@
 
   /* tl;dr: a sticky note on the notebook page */
   .tldr{
-    border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:4px;
+    margin:0 0 26px;    border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:4px;
     background:var(--bg-2);padding:20px 22px;max-width:70ch;
   }
   .tldr .label{font-size:12px;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:0 0 10px}
@@ -223,8 +223,9 @@
   pre.diff{
     font-family:var(--mono);font-size:12.5px;line-height:1.7;margin:4px 0 20px;max-width:100%;
     background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;padding:12px 14px;
-    overflow-x:auto;white-space:pre;color:var(--ink);
+    white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);
   }
+  pre.diff .add{display:block;padding-left:2ch;text-indent:-2ch}
   pre.diff .c{color:var(--muted)}
   pre.diff .add{color:#1a7f37}
   [data-theme="dark"] pre.diff .add{color:#56d364}
@@ -234,11 +235,8 @@
   }
   .review-comment p{font-size:13.5px;line-height:1.7;margin:0 0 12px;max-width:none}
   .review-comment .rc-head{font-weight:700}
-  .review-comment .sev{
-    display:inline-block;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;
-    border:1px solid var(--pill-border);background:var(--pill-bg);color:var(--pill-fg);
-    padding:1px 7px;border-radius:4px;margin-right:8px;
-  }
+  .review-comment .rc-sev{font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+  .review-comment .rc-sev::before{content:"// "}
   .review-comment pre.diff{background:var(--bg);margin-bottom:14px}
 
   footer{
@@ -313,23 +311,31 @@
       </header>
 
       <section class="prose">
+        <div class="tldr">
+          <p class="label">tl;dr</p>
+          <ul>
+            <li>I added 501,064 lines of code across 23 repos this year, a lot of it with agents. The way we review code hasn’t kept up with the way we write it.</li>
+            <li>Micronit is an open-source code reviewer that runs in GitHub Actions on free inference APIs. No server, no database.</li>
+            <li>On real PRs it isn’t close to the paid reviewers yet. The first version found about 4% of the known defects, and some of that was bugs in my own reviewer.</li>
+            <li>A small decision model is good at choosing which parts of a PR a stronger model should read first. It isn’t good at choosing what to skip.</li>
+          </ul>
+        </div>
         <p>I was curious the other day about how much code I’ve written this year, especially given how much of my development workflow now involves coding agents. So I ran <code>git log --numstat</code> across the repos on my laptop and got some pretty interesting numbers.</p>
-        <pre class="term-out" aria-label="Summary of the git log count"><span class="c"># illustrative summary. a script runs this in each of the 23 repos,
-# drops lockfiles, build output and data files, and adds up the totals</span>
+        <pre class="term-out" aria-label="Summary of the git log count"><span class="c"># illustrative summary: a script runs this in each repo,
+# drops lockfiles, build output and data, and adds it up</span>
 <span class="p">$</span> git log --numstat --since=2026-01-01 --author=shreyash
 
 repos              <b>23</b>
 commits         <b>2,027</b>
 lines added   <b>501,064</b>  <span class="add">+++++++++++++++++++++++</span>
 lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
-        <p>Across 23 repos and 2,027 commits, I’ve added 501,064 lines of code and deleted another 86,452. This excludes things like lockfiles, build artifacts, data files, and all the work I’ve done at <a href="https://www.nvidia.com" target="_blank" rel="noopener">NVIDIA</a> and <a href="https://www.coinbase.com" target="_blank" rel="noopener">Coinbase</a>.</p>
+        <p>That excludes lockfiles, build artifacts, data files, and my work at <a href="https://www.nvidia.com" target="_blank" rel="noopener">NVIDIA</a> and <a href="https://www.coinbase.com" target="_blank" rel="noopener">Coinbase</a>.</p>
         <p>Now, obviously I didn’t write half a million lines of code myself. A large portion of that was written with the help of agents, and the number itself is a measure of cumulative additions, not how much unique code I’ve produced. I don’t think lines of code is a particularly useful measure of productivity either.</p>
         <p>What I was more interested in was how much of that code actually got reviewed, and whether the way we review code has kept up with the way we write it.</p>
       </section>
 
       <section class="prose">
         <h2 class="h2"><span class="num">01</span> How I write code outside of work<span class="rule" aria-hidden="true"></span></h2>
-        <p>I like to think I have reasonably good engineering practices. I’ve been writing software for a decent amount of time now, but there’s a pretty big difference between how I write code at work and how I write code for my own projects.</p>
         <p>Have you ever seen what chefs eat when they get home from work? It’s usually not some elaborate meal that adheres to everything they’ve learned about cooking. It’s something quick that tastes good and doesn’t require a whole lot of effort.</p>
         <p>I think I’m pretty similar when it comes to writing software outside of work.</p>
         <p>I commit directly to main, make questionable architectural decisions, and sometimes have a pretty poor security posture (which is particularly funny given what I do for work).</p>
@@ -341,7 +347,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
         <p>What I would like is to catch more of these issues as I’m introducing them, rather than having to go back and clean up everything a few weeks later.</p>
         <p>So naturally, I started looking into AI code reviewers.</p>
         <p>There are already some pretty good ones out there (<a href="https://www.greptile.com" target="_blank" rel="noopener">Greptile</a>, <a href="https://www.coderabbit.ai" target="_blank" rel="noopener">CodeRabbit</a>, <a href="https://www.qodo.ai" target="_blank" rel="noopener">Qodo</a>, etc.). My issue with using them for CSC was largely the cost, especially given that we’re a student organization and the people contributing to our repos change every semester.</p>
-        <p>I was curious how much of what these tools do could be replicated using <a href="https://docs.github.com/en/actions" target="_blank" rel="noopener">GitHub Actions</a> and the free inference APIs that are already available to us.</p>
+        <p>So the question was how much of what these tools do could be replicated using <a href="https://docs.github.com/en/actions" target="_blank" rel="noopener">GitHub Actions</a> and the free inference APIs that are already available to us.</p>
       </section>
 
       <section class="prose">
@@ -354,7 +360,6 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
           <li>It should be possible to use it without paying for model inference.</li>
           <li>People should be able to bring their own models and API keys, with paid inference being opt-in and subject to a hard dollar cap.</li>
         </ul>
-        <p>The last two constraints turned out to be more interesting than I expected.</p>
         <p>There are quite a few providers offering free inference, but they have different limits on the number of requests you can make, the number of tokens you can use, and which models are available. A reviewer that works well on a small PR isn’t necessarily going to work well when someone changes a few thousand lines across a dozen files.</p>
       </section>
 
@@ -365,7 +370,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
         <p>Consider a model reviewing a change to a function. It might correctly identify that a particular input could be null, but fail to realize that every caller of that function already validates the input. The observation itself isn’t necessarily wrong, but leaving a review comment about it would be.</p>
         <p>There are two problems here: getting the model enough context to reason about the change, and determining whether the reasoning it produces is correct.</p>
         <p>Micronit attempts to address these separately. It retrieves relevant context from the repository, generates potential findings, and then makes a separate verification request for those findings. It also checks that the lines referenced by the model actually exist in the diff.</p>
-        <p>For the context retrieval, I wanted to see how far I could get with relatively simple repository searches before introducing things like embeddings or a vector database. In many cases, finding where a function is called or where a type is defined is enough to give the model substantially more useful context than the diff alone.</p>
+        <p>For the context retrieval, I started with relatively simple repository searches instead of embeddings or a vector database. In many cases, finding where a function is called or where a type is defined is enough to give the model substantially more useful context than the diff alone.</p>
         <figure class="flow" aria-label="Micronit review pipeline">
           <figcaption>review pipeline (what runs on every PR)</figcaption>
           <ol>
@@ -392,20 +397,14 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       <section class="prose">
         <h2 class="h2"><span class="num">04</span> What a review looks like<span class="rule" aria-hidden="true"></span></h2>
         <p>Before wiring it into the CSC repos, I opened a <a href="https://github.com/pittcsc/micronit/pull/1" target="_blank" rel="noopener">test PR</a> against Micronit’s own repo with a few bugs planted in it. So this isn’t a bug from the wild, but it is a real comment from a real run. One of the planted bugs was in this handler:</p>
-<pre class="diff" aria-label="Diff from the test pull request"><span class="c">e2e/src/orders.js</span>
-<span class="add">+ export async function searchOrders(req, res) {</span>
-<span class="add">+   const user = currentUser(req);</span>
-<span class="add">+   requireRole(user, "staff");</span>
-<span class="add">+   const rows = await db.query(`SELECT * FROM orders WHERE org_id = ${user.orgId} AND customer LIKE '%${req.query.q}%'`);</span>
-<span class="add">+   res.json(rows);</span>
-<span class="add">+ }</span></pre>
+<pre class="diff" aria-label="Diff from the test pull request"><span class="c">e2e/src/orders.js</span><span class="add">+ export async function searchOrders(req, res) {</span><span class="add">+   const user = currentUser(req);</span><span class="add">+   requireRole(user, "staff");</span><span class="add">+   const rows = await db.query(`SELECT * FROM orders WHERE org_id = ${user.orgId} AND customer LIKE '%${req.query.q}%'`);</span><span class="add">+   res.json(rows);</span><span class="add">+ }</span></pre>
         <p>This is the comment Micronit left on the <code>db.query</code> line:</p>
         <div class="review-comment">
-          <p class="rc-head"><span class="sev">Critical · security</span> SQL injection via string interpolation in searchOrders</p>
+          <p class="rc-sev">critical · security</p>
+          <p class="rc-head">SQL injection via string interpolation in searchOrders</p>
           <p>searchOrders interpolates req.query.q and user.orgId directly into the SQL query string passed to db.query instead of using parameterized placeholders. An attacker can inject arbitrary SQL through the q query parameter.</p>
           <p><b>Failure scenario:</b> A staff user sends GET /orders/search?q=' OR '1'='1' -- (or a UNION/stacked query), causing db.query to bypass the org_id filter or execute injected SQL.</p>
-<pre class="diff"><span class="c">suggested change</span>
-<span class="add">+   const rows = await db.query("SELECT * FROM orders WHERE org_id = $1 AND customer LIKE $2", [user.orgId, `%${req.query.q ?? ""}%`]);</span></pre>
+<pre class="diff"><span class="c">suggested change</span><span class="add">+   const rows = await db.query("SELECT * FROM orders WHERE org_id = $1 AND customer LIKE $2", [user.orgId, `%${req.query.q ?? ""}%`]);</span></pre>
         </div>
         <p>The finding is valid for a specific reason: the two handlers above this one in the same file pass their values as query parameters, and this one builds the string itself. The role check doesn’t help, since any staff user can read other organizations’ orders by breaking out of the <code>LIKE</code> clause. The comment names the input, gives a request that triggers it, and proposes the parameterized query the rest of the file already uses.</p>
         <p>On the same PR it also flagged a delete handler with no role check and an off-by-one in a pagination helper. Planted bugs are the easy case, which is why the next section matters more.</p>
@@ -426,7 +425,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
         </ul>
         <p>The last one is particularly problematic from a security perspective. Think about what happens when a PR removes an authorization check. There might not be a single added line in the file, but the change could introduce a fairly serious vulnerability.</p>
         <p>I ended up changing how the reviewer tracks coverage. Each portion of the diff now needs to either produce a valid review response or be explicitly marked as unreviewed in the summary.</p>
-        <p>This is an important distinction to make when evaluating any automated code reviewer. A PR with no findings and a PR that wasn’t successfully reviewed shouldn’t be indistinguishable to the person merging it.</p>
+        <p>A PR with no findings and a PR that wasn’t successfully reviewed shouldn’t be indistinguishable to the person merging it.</p>
       </section>
 
       <section class="prose">
@@ -435,7 +434,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
         <p>One of the stronger free models I was experimenting with had a limit of 20 requests per day. Given that constraint, reviewing every part of a sufficiently large PR with that model wasn’t particularly feasible.</p>
         <p>My initial thought was that not every part of a diff necessarily warrants the same amount of inference. A change to an authorization function and a change to a CSS file, for instance, might have very different implications (though obviously the file type alone isn’t enough to determine that).</p>
         <p>The question was whether a smaller, cheaper model could identify which portions of a PR would benefit most from being reviewed by a stronger model.</p>
-        <p>I experimented with a <span class="term" tabindex="0" data-def="A small model that answers a yes or no question with a probability. It does not write text.">decision model</span> that answers a set of questions about each chunk of the diff. Rather than asking it to generate a review, I wanted to see if it could identify portions of the code that were more likely to contain defects.</p>
+        <p>I experimented with a <span class="term" tabindex="0" data-def="A small model that answers a yes or no question with a probability. It does not write text.">decision model</span> that answers a set of questions about each chunk of the diff. It doesn’t generate a review. It only has to identify the portions of the code that are more likely to contain defects.</p>
         <p>The setup, in enough detail to reproduce it:</p>
         <ul>
           <li><b>Chunks.</b> Each file’s diff is split into chunks of at most about 2,500 tokens. Hunks are kept whole when they fit and split between lines when they don’t, so every changed line is in exactly one chunk. The 37 PRs came to 489 chunks.</li>
@@ -444,7 +443,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
           <li><b>Budget.</b> The 30% is measured in tokens. Chunks are taken in rank order until 30% of that PR’s diff tokens are used.</li>
           <li><b>Labels.</b> The benchmark describes each defect in prose, not by line number. So in separate requests, which the ranking never sees, I asked the decision model whether the code for each known defect appears in each chunk, and assigned the defect to its highest-scoring chunk if that score was at least 0.5. That placed 115 of the 120 defects.</li>
         </ul>
-        <p>The labelling step is the weakest part. The same model does the ranking and the labelling, so their mistakes could be correlated. I’m checking the labels with a second model before trusting these numbers.</p>
+        <p>The labelling is the weakest part, since the same model does the ranking and the labelling. A second model, Nemotron, agreed with all 64 placements it answered for and said yes for a random other chunk in 3 of 63, but it only got through about half of the defects.</p>
         <p>To evaluate this, I used 37 PRs containing 115 known defects and simulated a scenario where the stronger model could only review 30% of each PR.</p>
         <div class="tbl-scroll">
           <table>
@@ -459,36 +458,22 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
           </table>
         </div>
         <p>The classifier isn’t actually finding 67% of the bugs here. It’s selecting portions of the diff that contain 67% of the known bugs. Whether the downstream model can then identify those bugs is a separate question.</p>
-        <p>The 67% uses the four general questions together with the more specific ones described in the next section. The four general questions alone cover 64%.</p>
-        <p>There are a few things I find interesting about these results.</p>
+        <p>I also tested 16 more specific questions about individual bug types, using pattern checks to decide when to ask them. They increased coverage from 64% to 67%, but I don’t yet know whether that difference will hold up.</p>
         <p>First, even relatively simple static patterns performed better than random selection. Second, selecting the largest files first performed worse than random, which suggests that file size isn’t a particularly useful proxy for where we should spend our inference budget.</p>
-        <p>The decision model did better than the other approaches at this particular budget, although I’m still validating the defect labels and haven’t evaluated it on the <span class="term" tabindex="0" data-def="Pull requests that are kept apart and not used during development. You measure on them one time, at the end, to get an honest result.">held-out PRs</span> yet.</p>
-        <p>I also wanted to see if the classifier could be used to skip reviewing portions of the diff altogether. That didn’t work nearly as well. Skipping the lowest-scored 29% of the diff would have already excluded about 10% of the known defects.</p>
+        <p>The decision model did better than the other approaches at this budget. I haven’t evaluated it on the <span class="term" tabindex="0" data-def="Pull requests that are kept apart and not used during development. You measure on them one time, at the end, to get an honest result.">held-out PRs</span> yet.</p>
+        <p>Using the classifier to skip portions of the diff altogether didn’t work nearly as well. Skipping the lowest-scored 29% of the diff would have already excluded about 10% of the known defects.</p>
         <p>The other caveat is that the classifier itself consumes tokens. In my experiments, it consumed more tokens than the routing strategy saved. The benefit here is primarily in reducing requests to the stronger model, not reducing total inference.</p>
         <p>I think there’s still value in using this approach to determine the order in which code gets reviewed, especially when you’re working with rate-limited APIs. I’m less convinced it should be used to determine which code never gets reviewed.</p>
       </section>
 
       <section class="prose">
-        <h2 class="h2"><span class="num">07</span> Does asking more specific questions help?<span class="rule" aria-hidden="true"></span></h2>
-        <p>The other open question was how specific the questions asked of the decision model should be.</p>
-        <p>My intuition was that asking a model about a particular class of vulnerability (is there a missing authorization check, an unawaited asynchronous operation, a race condition, etc.) would be more useful than asking it a handful of general questions about whether something was wrong with the code.</p>
-        <p>I put together 16 specific hypotheses covering different classes of bugs and used relatively cheap pattern checks to determine which hypotheses were applicable to each chunk. I then compared that approach against four general questions.</p>
-        <p>Interestingly, the additional specificity didn’t produce a measurable improvement in my initial experiments.</p>
-        <p>I’m not entirely sure why yet. It could be that the general questions are already capturing much of the same information, that the <span class="term" tabindex="0" data-def="Each specific question is asked only if a simple text search finds related code in that part of the diff.">static gating</span> is too restrictive, or that the decision model itself isn’t capable of reliably making some of these distinctions.</p>
-        <p>I want to spend some more time understanding this before drawing any conclusions about whether the additional hypotheses are worth keeping.</p>
-      </section>
-
-      <section class="prose">
-        <h2 class="h2"><span class="num">08</span> Where it’s at right now<span class="rule" aria-hidden="true"></span></h2>
+        <h2 class="h2"><span class="num">07</span> Where it’s at right now<span class="rule" aria-hidden="true"></span></h2>
         <p>Micronit currently supports <a href="https://ai.google.dev" target="_blank" rel="noopener">Gemini</a>, <a href="https://groq.com" target="_blank" rel="noopener">Groq</a>, <a href="https://build.nvidia.com" target="_blank" rel="noopener">NVIDIA</a>, <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> and locally hosted models through <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>. It can also fall back to other configured providers when one runs out of quota.</p>
         <p>The best-performing free model in my smaller test set was NVIDIA’s Nemotron, which identified all ten planted bugs and produced no findings on the eight clean PRs. Reviews took approximately 30 seconds each.</p>
-        <p>I’m fairly cautious about that result given how small the test set is and how different planted bugs can be from the types of bugs people actually introduce in larger codebases. The real PR benchmark is a much more interesting evaluation, and that’s what I’m continuing to work on.</p>
-        <p>There are also some security considerations with building something like this. Running within GitHub Actions means we don’t need to give another application persistent access to our repositories, but it doesn’t mean the code never leaves GitHub. If you’re using an external inference provider, you’re still sending source code to that provider.</p>
-        <p>Micronit doesn’t execute code from the PR, and the contents of the diff are treated as untrusted input. There is more work to be done in evaluating how reliably the system handles adversarial inputs.</p>
-        <p>Ultimately, I wanted to build something we could actually use at CSC without introducing another service that someone has to pay for and maintain.</p>
-        <p>What I’m hoping is that the mess I eventually have to clean up is considerably smaller, and that everyone at CSC can continue shipping things quickly without accumulating quite as much technical debt along the way.</p>
-        <p>The code and benchmark results are available at <a href="https://github.com/pittcsc/micronit" target="_blank" rel="noopener">github.com/pittcsc/micronit</a>.</p>
-        <p>If you end up trying it on your own repo, I’d be particularly interested in seeing the bugs it misses.</p>
+        <p>That test set is small, and planted bugs are easier to find than the ones people actually introduce in larger codebases. The real PR benchmark is the evaluation that matters, and that’s what I’m continuing to work on.</p>
+        <p>Running Micronit in GitHub Actions means CSC doesn’t need to maintain a separate service. But if you use an external model provider, your code still gets sent to that provider.</p>
+        <p>I’m hoping this catches some of the mess I’d otherwise spend a weekend cleaning up, and that it helps people at CSC keep shipping without making the codebase harder to work on.</p>
+        <p>The code and benchmark results are at <a href="https://github.com/pittcsc/micronit" target="_blank" rel="noopener">github.com/pittcsc/micronit</a>. If you try it on your own repo, I’d be interested in seeing what it misses.</p>
       </section>
     </main>
 
