@@ -314,18 +314,9 @@
   .contents a{display:inline-block;padding:6px 0;color:var(--ink)}
   .contents a:hover{text-decoration:underline}
   .prose h2:target{color:var(--accent)}
-  html{scroll-padding-top:90px}
-  @media(max-width:760px){
-    html{scroll-padding-top:132px}
-    .topbar,.topbar nav{flex-wrap:wrap}
-    .topbar-right{min-width:0}
-  }
-  @media(max-width:380px){
-    html{scroll-padding-top:175px}
-    .topbar nav{display:grid;grid-template-columns:repeat(3,1fr)}
-    .topbar nav a{justify-content:center}
-  }
 </style>
+<link rel="stylesheet" href="/assets/navigation.css">
+<script defer src="/assets/navigation.js"></script>
 
 <script type="application/ld+json">
 {
@@ -346,10 +337,11 @@
         <div class="topbar-brand">
           <a href="../../">Shreyash Ranjan</a>
         </div>
+        <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
         <button type="button" class="theme-toggle theme-toggle-mobile" data-theme-toggle aria-label="Switch to light mode">☀</button>
       </div>
       <div class="topbar-right">
-        <nav aria-label="Primary">
+        <nav id="primary-nav" aria-label="Primary">
           <a href="../../#about">About</a>
           <a href="../../#experience">Experience</a>
           <a href="../../#writing">Writing</a>

@@ -15,14 +15,14 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://github-contributions-api.jogruber.de;" />
 <title>Shreyash Ranjan - Applied Security Researcher | Portfolio &amp; Resume</title>
-<meta name="description" content="Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigates adversarial attacks and vulnerabilities in multimodal AI systems. Previously at Coinbase, Palantir, Vanguard, and Lockheed Martin." />
+<meta name="description" content="Shreyash Ranjan is joining NVIDIA as an applied security researcher in February 2027. His research focuses on the security of multimodal AI systems. Previously at Coinbase, Palantir, Vanguard, and Lockheed Martin." />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://shreyashranjan.com/" />
 <link rel="alternate" type="text/plain" title="LLM Context" href="https://shreyashranjan.com/llms.txt" />
 
 <!-- Open Graph / Social Media Preview -->
 <meta property="og:title" content="Shreyash Ranjan - Applied Security Researcher" />
-<meta property="og:description" content="Applied security researcher at NVIDIA investigating adversarial attacks and vulnerabilities in multimodal AI systems. Previously Coinbase, Palantir, Vanguard, and Lockheed Martin." />
+<meta property="og:description" content="Incoming applied security researcher at NVIDIA (February 2027). Research interests include multimodal AI security. Previously Coinbase, Palantir, Vanguard, and Lockheed Martin." />
 <meta property="og:image" content="https://shreyashranjan.com/assets/images/og-preview.png?v=2" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -33,7 +33,7 @@
 <!-- Twitter/X Card -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Shreyash Ranjan - Applied Security Researcher" />
-<meta name="twitter:description" content="Applied security researcher at NVIDIA investigating adversarial attacks and vulnerabilities in multimodal AI systems. Previously Coinbase, Palantir, Vanguard, and Lockheed Martin." />
+<meta name="twitter:description" content="Incoming applied security researcher at NVIDIA (February 2027). Research interests include multimodal AI security. Previously Coinbase, Palantir, Vanguard, and Lockheed Martin." />
 <meta name="twitter:image" content="https://shreyashranjan.com/assets/images/og-preview.png?v=2" />
 
 <link rel="icon" type="image/svg+xml" href="assets/images/terminal-favicon.svg" />
@@ -571,18 +571,9 @@
   .project-filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
   .proj[hidden]{display:none}
   #project-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  html{scroll-padding-top:90px}
-  @media(max-width:760px){
-    html{scroll-padding-top:132px}
-    .topbar,.topbar nav{flex-wrap:wrap}
-    .topbar-right{min-width:0}
-  }
-  @media(max-width:380px){
-    html{scroll-padding-top:175px}
-    .topbar nav{display:grid;grid-template-columns:repeat(3,1fr)}
-    .topbar nav a{justify-content:center}
-  }
 </style>
+<link rel="stylesheet" href="/assets/navigation.css">
+<script defer src="/assets/navigation.js"></script>
 
 <!-- Structured Data for SEO -->
 <script type="application/ld+json">
@@ -590,8 +581,8 @@
   "@context": "https://schema.org",
   "@type": "Person",
   "name": "Shreyash Ranjan",
-  "jobTitle": "Applied Security Researcher",
-  "description": "Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigates adversarial attacks and vulnerabilities in multimodal AI systems. Previously, he worked on infrastructure and IAM at Coinbase, developing AI-driven approaches to access governance and security analysis. Before Coinbase, he worked on applied AI systems for defense logistics at Palantir, developed tools to streamline fraud investigations at Vanguard, and worked on computer vision and machine learning applications at Lockheed Martin.",
+  "jobTitle": "Incoming Applied Security Researcher",
+  "description": "Shreyash Ranjan is joining NVIDIA as an applied security researcher in February 2027. His research focuses on the security of multimodal AI systems. Previously, he worked on infrastructure and IAM at Coinbase, developing AI-driven approaches to access governance and security analysis. Before Coinbase, he worked on applied AI systems for defense logistics at Palantir, developed tools to streamline fraud investigations at Vanguard, and worked on computer vision and machine learning applications at Lockheed Martin.",
   "url": "https://shreyashranjan.com/",
   "image": "https://shreyashranjan.com/assets/images/headshot.jpg",
   "email": "mailto:shreyashran@gmail.com",
@@ -599,12 +590,6 @@
     "@type": "CollegeOrUniversity",
     "name": "University of Pittsburgh"
   },
-  "worksFor": [
-    {
-      "@type": "Organization",
-      "name": "NVIDIA"
-    }
-  ],
   "knowsAbout": [
     "Mechanistic Interpretability",
     "Audio-Language Models",
@@ -636,10 +621,11 @@
         <div class="topbar-brand">
           <a href="./">Shreyash Ranjan</a>
         </div>
+        <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
         <button type="button" class="theme-toggle theme-toggle-mobile" data-theme-toggle aria-label="Switch to light mode">☀</button>
       </div>
       <div class="topbar-right">
-        <nav aria-label="Primary">
+        <nav id="primary-nav" aria-label="Primary">
           <a href="#about">About</a>
           <a href="#experience">Experience</a>
           <a href="#writing">Writing</a>
@@ -1165,10 +1151,11 @@
     const filters = document.querySelector('.project-filters');
     const projects = document.querySelectorAll('.proj');
     filters.hidden = false;
-    filters.addEventListener('click', event => {
-      const selected = event.target.closest('button');
-      if (!selected) return;
-      filters.querySelectorAll('button').forEach(button => {
+    const buttons = Array.from(filters.querySelectorAll('button'));
+    function restoreFilter() {
+      const category = new URLSearchParams(location.search).get('category');
+      const selected = buttons.find(button => button.value === category) || buttons[0];
+      buttons.forEach(button => {
         button.setAttribute('aria-pressed', String(button === selected));
       });
       let count = 0;
@@ -1177,6 +1164,18 @@
         if (!project.hidden) count++;
       });
       document.getElementById('project-count').textContent = count + ' projects shown';
+    }
+    restoreFilter();
+    window.addEventListener('popstate', restoreFilter);
+    filters.addEventListener('click', event => {
+      const selected = event.target.closest('button');
+      if (!selected || selected.getAttribute('aria-pressed') === 'true') return;
+      const url = new URL(location.href);
+      if (selected.value) url.searchParams.set('category', selected.value);
+      else url.searchParams.delete('category');
+      url.hash = 'projects';
+      history.pushState(null, '', url);
+      restoreFilter();
     });
   });
 </script>

@@ -323,6 +323,9 @@
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   @media print{ .actionbar,.theme-toggle,.rail,.topbar,.share-acts{display:none!important} }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+  }
 </style>
 </head>
 <body>

@@ -1,10 +1,10 @@
 # Shreyash Ranjan
 
-> Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigates adversarial attacks and vulnerabilities in multimodal AI systems.
+> Shreyash Ranjan is joining NVIDIA as an applied security researcher in February 2027. His research focuses on the security of multimodal AI systems.
 
 ## Bio
 
-Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigates adversarial attacks and vulnerabilities in multimodal AI systems. Previously, he worked on infrastructure and IAM at Coinbase, developing AI-driven approaches to access governance and security analysis. Before Coinbase, he worked on applied AI systems for defense logistics at Palantir, developed tools to streamline fraud investigations at Vanguard, and worked on computer vision and machine learning applications at Lockheed Martin.
+Shreyash Ranjan is joining NVIDIA as an applied security researcher in February 2027. His research focuses on the security of multimodal AI systems. Previously, he worked on infrastructure and IAM at Coinbase, developing AI-driven approaches to access governance and security analysis. Before Coinbase, he worked on applied AI systems for defense logistics at Palantir, developed tools to streamline fraud investigations at Vanguard, and worked on computer vision and machine learning applications at Lockheed Martin.
 
 ## About
 
@@ -14,7 +14,7 @@ Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigat
 
 ## Experience
 
-- **NVIDIA** — Applied Researcher (Incoming, Feb 2027); Software Engineer Intern, Applied Research (May 2026 – Dec 2026), Santa Clara, CA
+- **NVIDIA** — Applied Security Researcher (Incoming, Feb 2027); Software Engineer Intern, Applied Research (May 2026 – Dec 2026), Santa Clara, CA
 - **Coinbase** — Software Engineer Intern, Infra / IAM (May 2025 – May 2026), New York, NY
 - **Palantir** — Fellowship, AI Platform (AIP) (Nov 2024 – Jan 2025), Remote
 - **Vanguard** — Software Engineer Intern, Fraud Engineering (May 2024 – Aug 2024), Malvern, PA
@@ -26,6 +26,9 @@ Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigat
 
 ## Projects
 
+- [Loop Again](https://github.com/codingshreyash/Loop-Again): Experiments on why language models abandon correct answers when asked to reconsider.
+- [Micronit](https://github.com/pittcsc/micronit): Open-source AI code reviewer for GitHub Actions.
+- [Slope](https://shreyashranjan.com/slope/): Self-hosted dashboard for net worth, portfolios, cash flow, and transaction review.
 - [/split — AI Receipt Splitter](https://shreyashranjan.com/split/): Receipt scanning and bill-splitting web app with tax, fees, and tip distribution.
 - [Are You Sure About That?](https://github.com/codingshreyash/are-you-sure-about-that): Benchmarking when LLMs flip answers under user pressure, sycophancy prompts, new evidence, and "are you sure?" follow-ups.
 - [Audio MechInterp](https://github.com/codingshreyash/audio-mechinterp): Mechanistic interpretability and causal Jacobian-lens interventions tracing information flow in open audio-language models.
@@ -34,6 +37,7 @@ Shreyash Ranjan is an applied security researcher at NVIDIA, where he investigat
 
 ## Writing
 
+- [Red Teaming Speech-to-Speech Voice Agents with garak](https://research.nvidia.com/ai-security/red-teaming-speech-speech-voice-agents-garak): Published on NVIDIA Research.
 - [Loop Again](https://shreyashranjan.com/writing/loop-again/): Experiments in how language models reconsider their answers.
 - [Building Micronit](https://shreyashranjan.com/writing/building-micronit/): Experiments in automated code review using free inference APIs.
 
