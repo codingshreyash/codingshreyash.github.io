@@ -562,6 +562,26 @@
       transition-duration:0.01ms !important;
     }
   }
+  .project-filters:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  .project-filters button{
+    background:transparent;color:var(--ink);border:1px solid var(--ink-2);
+    border-radius:20px;padding:6px 12px;font:inherit;font-size:14px;min-height:40px;cursor:pointer;
+  }
+  .project-filters button:hover{border-color:var(--accent)}
+  .project-filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .proj[hidden]{display:none}
+  #project-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  html{scroll-padding-top:90px}
+  @media(max-width:760px){
+    html{scroll-padding-top:132px}
+    .topbar,.topbar nav{flex-wrap:wrap}
+    .topbar-right{min-width:0}
+  }
+  @media(max-width:380px){
+    html{scroll-padding-top:175px}
+    .topbar nav{display:grid;grid-template-columns:repeat(3,1fr)}
+    .topbar nav a{justify-content:center}
+  }
 </style>
 
 <!-- Structured Data for SEO -->
@@ -631,7 +651,7 @@
       </div>
     </header>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <!-- HERO -->
       <section class="hero">
         <div>
@@ -807,8 +827,15 @@
       <section id="projects">
         <h2 class="h2">Projects</h2>
 
+        <div class="project-filters" role="group" aria-label="Filter projects" hidden>
+          <button value="" aria-pressed="true">All</button>
+          <button value="research" aria-pressed="false">AI research</button>
+          <button value="tools" aria-pressed="false">Tools</button>
+          <button value="finance" aria-pressed="false">Finance</button>
+          <span id="project-count" role="status" class="sr-only"></span>
+        </div>
         <div class="proj-grid">
-          <div class="proj">
+          <div class="proj" data-category="research">
             <div class="proj-head">
               <div class="pname"><a href="https://github.com/codingshreyash/Loop-Again" target="_blank" rel="noopener">Loop Again</a></div>
               <span class="parrow" aria-hidden="true">↗</span>
@@ -821,7 +848,7 @@
             <a class="pmore link" href="writing/loop-again/">Read the write-up <span aria-hidden="true">→</span></a>
           </div>
 
-          <div class="proj">
+          <div class="proj" data-category="research">
             <div class="proj-head">
               <div class="pname"><a href="https://github.com/codingshreyash/are-you-sure-about-that" target="_blank" rel="noopener">Are You Sure About That?</a></div>
               <span class="parrow" aria-hidden="true">↗</span>
@@ -833,7 +860,7 @@
             </div>
           </div>
 
-          <div class="proj">
+          <div class="proj" data-category="research">
             <div class="proj-head">
               <div class="pname"><a href="https://github.com/codingshreyash/audio-mechinterp" target="_blank" rel="noopener">Audio MechInterp</a></div>
               <span class="parrow" aria-hidden="true">↗</span>
@@ -845,7 +872,7 @@
             </div>
           </div>
 
-          <div class="proj">
+          <div class="proj" data-category="tools">
             <div class="proj-head">
               <div class="pname"><a href="https://github.com/pittcsc/micronit" target="_blank" rel="noopener">Micronit</a></div>
               <span class="parrow" aria-hidden="true">↗</span>
@@ -858,7 +885,7 @@
             <a class="pmore link" href="writing/building-micronit/">Read the write-up <span aria-hidden="true">→</span></a>
           </div>
 
-          <div class="proj">
+          <div class="proj" data-category="finance">
             <div class="proj-head">
               <div class="pname"><a href="slope/">Slope</a></div>
               <span class="parrow" aria-hidden="true">→</span>
@@ -871,7 +898,7 @@
             </div>
           </div>
 
-          <div class="proj">
+          <div class="proj" data-category="tools">
             <div class="proj-head">
               <div class="pname"><a href="split/">Split</a></div>
               <span class="parrow" aria-hidden="true">→</span>
@@ -883,7 +910,7 @@
             </div>
           </div>
 
-          <div class="proj">
+          <div class="proj" data-category="finance">
             <div class="proj-head">
               <div class="pname"><a href="https://github.com/codingshreyash/bastion" target="_blank" rel="noopener">Bastion</a></div>
               <span class="parrow" aria-hidden="true">↗</span>
@@ -895,7 +922,7 @@
             </div>
           </div>
 
-          <div class="proj">
+          <div class="proj" data-category="tools">
             <div class="proj-head">
               <div class="pname"><a href="https://github.com/codingshreyash/Classhi" target="_blank" rel="noopener">Classhi</a></div>
               <span class="parrow" aria-hidden="true">↗</span>
@@ -949,23 +976,6 @@
   </div>
 
 <script>
-  // Smooth scroll with sticky header offset
-  document.querySelectorAll('a[href^="#"]').forEach(function(a) {
-    a.addEventListener('click', function(e) {
-      var id = a.getAttribute('href').slice(1);
-      if (!id) return;
-      var el = document.getElementById(id);
-      if (el) {
-        e.preventDefault();
-        var header = document.querySelector('.topbar');
-        var offset = header ? header.offsetHeight + 12 : 16;
-        var y = el.getBoundingClientRect().top + window.scrollY - offset;
-        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion ? 'auto' : 'smooth' });
-      }
-    });
-  });
-
   // Theme toggle (synced across desktop & mobile header buttons)
   function initTheme() {
     var toggles = document.querySelectorAll('[data-theme-toggle]');
@@ -1139,7 +1149,35 @@
   document.addEventListener('DOMContentLoaded', function() {
     initTheme();
     initCopyEmail();
-    initGithubContrib();
+    const calendar = document.getElementById('gh-contrib');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer.disconnect();
+          initGithubContrib();
+        }
+      }, {rootMargin: '500px'});
+      observer.observe(calendar);
+    } else {
+      initGithubContrib();
+    }
+
+    const filters = document.querySelector('.project-filters');
+    const projects = document.querySelectorAll('.proj');
+    filters.hidden = false;
+    filters.addEventListener('click', event => {
+      const selected = event.target.closest('button');
+      if (!selected) return;
+      filters.querySelectorAll('button').forEach(button => {
+        button.setAttribute('aria-pressed', String(button === selected));
+      });
+      let count = 0;
+      projects.forEach(project => {
+        project.hidden = !!selected.value && project.dataset.category !== selected.value;
+        if (!project.hidden) count++;
+      });
+      document.getElementById('project-count').textContent = count + ' projects shown';
+    });
   });
 </script>
 </body>

@@ -225,7 +225,8 @@
   .thumb img{width:100%;display:block}
   .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:2000;display:none;
     align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
-  .lightbox.open{display:flex}
+  .lightbox[open]{display:flex;width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0;box-sizing:border-box}
+  .lightbox button{position:absolute;top:12px;right:12px;background:#222;color:white;border:1px solid #aaa;border-radius:8px;padding:12px 16px;cursor:pointer}
   .lightbox img{max-width:100%;max-height:100%;object-fit:contain}
 
   /* ---------- results ---------- */
@@ -365,6 +366,10 @@
         <h2>The receipt</h2>
         <span class="engine-pill" id="capture-engine-pill"><span class="pdot"></span><span id="capture-engine-text">Local OCR</span></span>
       </div>
+      <label style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer">
+        <input type="checkbox" id="local-only" style="width:20px;height:20px;accent-color:var(--accent)" />
+        Keep receipt photos on this device
+      </label>
       <p class="hint" id="capture-hint">Every line stays editable after the scan.</p>
       <div class="capture-row">
         <div class="drop" id="drop-camera" role="button" tabindex="0">
@@ -423,7 +428,7 @@
 
     <div class="panel">
       <div class="thumb-row" id="thumb-row" hidden>
-        <div class="thumb" id="thumb"><img id="thumb-img" alt="Scanned receipt" /></div>
+        <button type="button" class="thumb" id="thumb" aria-label="Enlarge receipt"><img id="thumb-img" alt="Scanned receipt" /></button>
         <div style="flex:1;min-width:0">
           <div class="panel-head">
             <h2>Check the lines</h2>
@@ -520,7 +525,10 @@
   <button class="btn primary" type="button" id="actionbar-btn">continue →</button>
 </div>
 
-<div class="lightbox" id="lightbox"><img id="lightbox-img" alt="Receipt full size" /></div>
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+    <button type="button" autofocus>Close</button>
+    <img id="lightbox-img" alt="Receipt full size" />
+  </dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -658,6 +666,7 @@
   }
 
   function getScanBackend () {
+    if ($('#local-only').checked) return { mode: 'ocr', reason: 'private' };
     var key = getApiKey();
     if (key) return { mode: 'byok', apiKey: key };
     var proxy = getEffectiveProxy();
@@ -675,15 +684,17 @@
     if (b.mode === 'byok') {
       pill.className = 'engine-pill ai';
       txt.textContent = 'Gemini Fast (Your Key)';
-      hint.textContent = 'Fast AI scan with automatic background verification. Every line stays editable.';
+      hint.textContent = 'Sends the photo to Gemini for scanning and verification. You can edit every line.';
     } else if (b.mode === 'proxy') {
       pill.className = 'engine-pill ai';
       txt.textContent = 'Gemini Fast';
-      hint.textContent = 'Fast AI scan with automatic background verification. Every line stays editable.';
+      hint.textContent = 'Sends the photo to Gemini for scanning and verification. You can edit every line.';
     } else {
       pill.className = 'engine-pill';
       txt.textContent = 'Local OCR';
-      hint.textContent = b.reason === 'quota'
+      hint.textContent = b.reason === 'private'
+        ? 'On-device text recognition may be slower. Your photo stays in this browser.'
+        : b.reason === 'quota'
         ? 'Daily shared AI scans used up, using on-device OCR. Add a personal key in scan settings anytime.'
         : 'Using on-device OCR. Add a Gemini key or proxy in scan settings for faster, cleaner scans.';
     }
@@ -2040,6 +2051,8 @@
     var mySession = scanSessionId;
     scanning = true;
 
+    // Keep the displayed choice aligned with the backend until this scan finishes.
+    $('#local-only').disabled = true;
     var backend = getScanBackend();
     if (backend.mode === 'ocr' && backend.reason === 'quota') {
       toast('out of shared AI scans today, using local OCR');
@@ -2093,7 +2106,7 @@
         var n = res.parsed.items.length;
         toast(n ? 'found ' + n + ' line' + (n === 1 ? '' : 's') : 'no lines found, add them by hand');
         goTo('items');
-        if (res.verifyArgs) {
+        if (res.verifyArgs && !$('#local-only').checked) {
           startVerificationPass(
             res.verifyArgs.sessionId,
             res.verifyArgs.backend,
@@ -2112,7 +2125,8 @@
           canFallbackOcr: backend.mode !== 'ocr'
         });
         save();
-      });
+      })
+      .finally(function () { $('#local-only').disabled = false; });
   }
 
   function applyParsed (p, opts) {
@@ -2146,11 +2160,12 @@
   /* ============================================================
      navigation + wiring
      ============================================================ */
-  function goTo (step) {
-    if (step === 'items' && !state.items.length) state.items.push(newItem());
+  function goTo (step, fromHistory) {
     if (step === 'results' && !state.items.length) step = 'items';
+    if (step === 'items' && !state.items.length) state.items.push(newItem());
     if (step !== 'people') rememberNames();
 
+    if (!fromHistory && step !== state.step) history.pushState({step: step}, '');
     state.step = step; save();
     $$('.screen').forEach(function (s) { s.classList.remove('active'); });
     var scr = $('#screen-' + step);
@@ -2164,7 +2179,11 @@
     if (step === 'items') { restoreInputs(); renderItems(); renderTallies(); showThumb(); renderSavedScanStatus(); }
     if (step === 'results') renderResults();
     syncBar();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (scr && !fromHistory) {
+      scr.tabIndex = -1;
+      scr.focus({preventScroll: true});
+    }
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
   function showThumb () {
@@ -2223,6 +2242,15 @@
   }
 
   function wire () {
+    var localOnly = $('#local-only');
+    try { localOnly.checked = localStorage.getItem('split.localOnly') === 'true'; }
+    catch (e) { localOnly.checked = true; }
+    localOnly.onchange = function () {
+      if (localOnly.checked) cancelVerification();
+      try { localStorage.setItem('split.localOnly', String(localOnly.checked)); }
+      catch (e) { toast('scan preference only applies to this visit'); }
+      renderCaptureEngine();
+    };
     $('#add-person').onclick = function () { addPerson(''); };
 
     [['#drop-camera', '#file-camera'], ['#drop-upload', '#file-upload']].forEach(function (pair) {
@@ -2343,12 +2371,9 @@
 
     $('#thumb').onclick = function () {
       $('#lightbox-img').src = state.image || '';
-      $('#lightbox').classList.add('open');
+      $('#lightbox').showModal();
     };
-    $('#lightbox').onclick = function () { this.classList.remove('open'); };
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') $('#lightbox').classList.remove('open');
-    });
+    $('#lightbox').onclick = function () { this.close(); };
 
     $('#reset-all').onclick = function (e) {
       e.preventDefault();
@@ -2395,7 +2420,13 @@
 
     var start = restored && state.step ? state.step : 'people';
     if (start !== 'people' && !state.items.length) start = 'people';
-    goTo(start);
+    history.replaceState({step: start}, '');
+    window.addEventListener('popstate', function (event) {
+      if (event.state && ['people', 'items', 'results'].includes(event.state.step)) {
+        goTo(event.state.step, true);
+      }
+    });
+    goTo(start, true);
     if (restored && state.items.length) toast('restored your last receipt');
   }
 

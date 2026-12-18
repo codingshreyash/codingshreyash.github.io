@@ -308,6 +308,23 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{transition-duration:0.01ms !important}
   }
+  .contents{margin:18px 0;background:var(--bg-2);border-radius:8px;padding:0 16px}
+  .contents summary{cursor:pointer;font-weight:500;padding:12px 0}
+  .contents ol{margin:0;padding:0 0 12px 22px}
+  .contents a{display:inline-block;padding:6px 0;color:var(--ink)}
+  .contents a:hover{text-decoration:underline}
+  .prose h2:target{color:var(--accent)}
+  html{scroll-padding-top:90px}
+  @media(max-width:760px){
+    html{scroll-padding-top:132px}
+    .topbar,.topbar nav{flex-wrap:wrap}
+    .topbar-right{min-width:0}
+  }
+  @media(max-width:380px){
+    html{scroll-padding-top:175px}
+    .topbar nav{display:grid;grid-template-columns:repeat(3,1fr)}
+    .topbar nav a{justify-content:center}
+  }
 </style>
 
 <script type="application/ld+json">
@@ -344,7 +361,7 @@
       </div>
     </header>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <header class="post-head">
         <p class="crumb"><a href="../../#writing">writing</a> / micronit</p>
         <h1>Building Micronit</h1>
@@ -354,6 +371,19 @@
           <span>hover or tap a <span class="term" tabindex="0" data-def="Like this. Each one gives a short definition in simple words.">dotted term</span> for a definition</span>
         </div>
       </header>
+
+      <details class="contents">
+        <summary>In this article</summary>
+        <ol>
+          <li><a href="#how-i-write-code-outside-of-work">How I write code outside of work</a></li>
+          <li><a href="#micronit">Micronit</a></li>
+          <li><a href="#how-do-you-actually-review-code-with-a-model">How do you actually review code with a model?</a></li>
+          <li><a href="#what-a-review-looks-like">What a review looks like</a></li>
+          <li><a href="#evaluating-it">Evaluating it</a></li>
+          <li><a href="#where-should-we-spend-our-inference-budget">Where should we spend our inference budget?</a></li>
+          <li><a href="#where-it-s-at-right-now">Where it’s at right now</a></li>
+        </ol>
+      </details>
 
       <section class="prose">
         <div class="tldr">
@@ -380,7 +410,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2">How I write code outside of work</h2>
+        <h2 class="h2" id="how-i-write-code-outside-of-work">How I write code outside of work</h2>
         <p>I’d like to think I have pretty decent engineering practices given how long I’ve been writing software, but have you ever seen what chefs eat after a long day at work?</p>
         <p>It’s usually not some elaborate meal. They know how to make one, but they probably don’t have the patience to do it after spending the entire day cooking.</p>
         <p>I’m pretty similar with my personal projects. I commit directly to main, make questionable architectural decisions, and sometimes have a pretty poor security posture (which is particularly funny given what I do for work).</p>
@@ -396,7 +426,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2">Micronit</h2>
+        <h2 class="h2" id="micronit">Micronit</h2>
         <p>A bit of context on the name: micronit is a meme within my friend group. An engineer reviewing a PR at Meta had left a comment that wasn’t even a nit, but a micronit. We found that pretty funny and the name stuck.</p>
         <p>The constraints I wanted to work within were fairly simple:</p>
         <ul>
@@ -409,7 +439,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2">How do you actually review code with a model?</h2>
+        <h2 class="h2" id="how-do-you-actually-review-code-with-a-model">How do you actually review code with a model?</h2>
         <p>I spent some time reading through <a href="https://github.com/qodo-ai/pr-agent" target="_blank" rel="noopener">Qodo’s PR-Agent</a>, <a href="https://www.greptile.com/blog/greptile-v3-agentic-code-review" target="_blank" rel="noopener">Greptile’s writeup on their v3 architecture</a>, and some of the existing code review benchmarks before building this.</p>
         <p>The part that stood out was the separation between generating a potential finding and verifying whether that finding is actually valid.</p>
         <p>Consider a model reviewing a change to a function. It might correctly identify that a particular input could be null, but fail to realize that every caller of that function already validates the input. The observation itself isn’t necessarily wrong, but leaving a review comment about it would be.</p>
@@ -440,7 +470,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2">What a review looks like</h2>
+        <h2 class="h2" id="what-a-review-looks-like">What a review looks like</h2>
         <p>Before wiring it into the CSC repos, I opened a <a href="https://github.com/pittcsc/micronit/pull/1" target="_blank" rel="noopener">test PR</a> against Micronit’s own repo with a few bugs planted in it. So this isn’t a bug from the wild, but it is a real comment from a real run. One of the planted bugs was in this handler:</p>
 <pre class="diff" aria-label="Diff from the test pull request"><span class="c">e2e/src/orders.js</span><span class="add">+ export async function searchOrders(req, res) {</span><span class="add">+   const user = currentUser(req);</span><span class="add">+   requireRole(user, "staff");</span><span class="add">+   const rows = await db.query(`SELECT * FROM orders WHERE org_id = ${user.orgId} AND customer LIKE '%${req.query.q}%'`);</span><span class="add">+   res.json(rows);</span><span class="add">+ }</span></pre>
         <p>This is the comment Micronit left on the <code>db.query</code> line:</p>
@@ -456,7 +486,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2">Evaluating it</h2>
+        <h2 class="h2" id="evaluating-it">Evaluating it</h2>
         <p>I used <a href="https://github.com/withmartian/code-review-benchmark" target="_blank" rel="noopener">Martian’s benchmark</a> of 50 real PRs, which includes defects identified during human code review. I also put together a smaller set of PRs containing planted bugs and clean changes to test basic functionality.</p>
         <p>The initial results on the real PRs weren’t particularly good.</p>
         <p>The first implementation sent the entire PR to a small model in a single request. Nine of the ten comments it produced were correct, but it only identified about 4% of the known defects. Splitting the diff into smaller chunks brought that number up to around 10%.</p>
@@ -474,7 +504,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2">Where should we spend our inference budget?</h2>
+        <h2 class="h2" id="where-should-we-spend-our-inference-budget">Where should we spend our inference budget?</h2>
         <p>One of the stronger free models I was experimenting with had a limit of 20 requests per day. Given that constraint, reviewing every part of a sufficiently large PR with that model wasn’t particularly feasible.</p>
         <p>My initial thought was that not every part of a diff necessarily warrants the same amount of inference. A change to an authorization function and a change to a CSS file, for instance, might have very different implications (though obviously the file type alone isn’t enough to determine that).</p>
         <p>The question was whether a smaller, cheaper model could identify which portions of a PR would benefit most from being reviewed by a stronger model.</p>
@@ -513,7 +543,7 @@ lines deleted  <b>86,452</b>  <span class="del">----</span></pre>
       </section>
 
       <section class="prose">
-        <h2 class="h2">Where it’s at right now</h2>
+        <h2 class="h2" id="where-it-s-at-right-now">Where it’s at right now</h2>
         <p>Micronit currently supports <a href="https://ai.google.dev" target="_blank" rel="noopener">Gemini</a>, <a href="https://groq.com" target="_blank" rel="noopener">Groq</a>, <a href="https://build.nvidia.com" target="_blank" rel="noopener">NVIDIA</a>, <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> and locally hosted models through <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>. It can also fall back to other configured providers when one runs out of quota.</p>
         <p>The best-performing free model in my smaller test set was NVIDIA’s Nemotron, which identified all ten planted bugs and produced no findings on the eight clean PRs. Reviews took approximately 30 seconds each.</p>
         <p>That test set is small, and planted bugs are easier to find than the ones people actually introduce in larger codebases. The real PR benchmark is the evaluation that matters. On 10 of the real PRs, Micronit with Nemotron caught 14 of the 31 known defects (45%), up from the roughly 4% and 10% of the first two attempts. I don’t have a precision number I trust for that run yet, so I’m not quoting an F1 score. That’s what I’m continuing to work on.</p>

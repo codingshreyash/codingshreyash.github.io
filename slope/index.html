@@ -342,7 +342,8 @@
     position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:2000;
     display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;
   }
-  .lightbox.open{display:flex}
+  .lightbox[open]{display:flex;width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0;box-sizing:border-box}
+  .lightbox button{position:absolute;top:12px;right:12px;background:#222;color:white;border:1px solid #aaa;border-radius:8px;padding:12px 16px;cursor:pointer}
   .lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
 
   /* ---------- footer ---------- */
@@ -435,7 +436,7 @@
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="transactions">1-tap Split</button>
         </div>
 
-        <div class="showcase-frame">
+        <div class="showcase-frame" id="view-panel" role="tabpanel" aria-labelledby="view-home">
           <div class="showcase-bar">
             <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span id="showcase-route">slope / home</span>
@@ -574,9 +575,10 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"</pre
     </footer>
   </div>
 
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed screenshot">
+  <dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+    <button type="button" autofocus>Close</button>
     <img id="lightbox-img" src="" alt="" />
-  </div>
+  </dialog>
 
 <script>
   (function () {
@@ -628,6 +630,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"</pre
     function selectView(key) {
       var v = VIEWS[key];
       if (!v) return;
+      document.getElementById('view-panel').setAttribute('aria-labelledby', 'view-' + key);
       imgEl.src = v.src;
       imgEl.alt = v.alt;
       routeEl.textContent = v.route;
@@ -635,6 +638,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"</pre
       descEl.textContent = v.desc;
 
       tabBtns.forEach(function (b) {
+        b.tabIndex = b.dataset.view === key ? 0 : -1;
         b.setAttribute('aria-selected', b.getAttribute('data-view') === key ? 'true' : 'false');
       });
       featCards.forEach(function (c) {
@@ -642,7 +646,22 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"</pre
       });
     }
 
-    tabBtns.forEach(function (b) {
+    tabBtns.forEach(function (b, index) {
+      b.id = 'view-' + b.dataset.view;
+      b.setAttribute('aria-controls', 'view-panel');
+      b.tabIndex = index === 0 ? 0 : -1;
+      b.addEventListener('keydown', function (event) {
+        const count = tabBtns.length;
+        const next = {
+          ArrowLeft: (index + count - 1) % count,
+          ArrowRight: (index + 1) % count,
+          Home: 0, End: count - 1
+        }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        selectView(tabBtns[next].dataset.view);
+        tabBtns[next].focus();
+      });
       b.addEventListener('click', function () {
         selectView(b.getAttribute('data-view'));
       });
@@ -661,10 +680,10 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"</pre
     function openLightbox() {
       lightboxImg.src = imgEl.src;
       lightboxImg.alt = imgEl.alt;
-      lightbox.classList.add('open');
+      lightbox.showModal();
     }
     function closeLightbox() {
-      lightbox.classList.remove('open');
+      lightbox.close();
     }
     zoomTrigger.addEventListener('click', openLightbox);
     zoomTrigger.addEventListener('keydown', function (e) {
@@ -674,12 +693,6 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"</pre
       }
     });
     lightbox.addEventListener('click', closeLightbox);
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && lightbox.classList.contains('open')) {
-        closeLightbox();
-      }
-    });
-
     // Theme toggle
     var toggleBtn = document.getElementById('theme-toggle');
     function syncTheme(theme) {
